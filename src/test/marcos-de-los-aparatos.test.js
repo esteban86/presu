@@ -84,6 +84,25 @@ describe('los marcos de los aparatos', () => {
     }
   });
 
+  it('en una pantalla angosta, la letra del MacBook no baja de 1/40 del ancho (~7 px en 390)', () => {
+    // Pantalla de 3024 × 1964 en un MacBook de 88vw a 390 px: ~290 px de ancho. 1/64 daba ~4,5 px.
+    expect(fuente('Portatil.astro')).toMatch(
+      /@container \(max-width: 420px\) \{\s*\.lienzo \{\s*font-size: calc\(100cqi \/ 40\);/,
+    );
+    // Y lo de adentro elige su recorte a esa escala: el veredicto y las donas, y en la galería la
+    // captura ampliada, sin la ventana.
+    expect(fuente('MomentoComoVas.astro')).toMatch(/@container \(max-width: 420px\) \{[\s\S]*?\.tarjeta--ritmo \{\s*display: none;/);
+    const galeria = readFileSync(join(RAIZ, 'src', 'components', 'galeria', 'Galeria.astro'), 'utf8');
+    expect(galeria).toMatch(/@container \(max-width: 420px\) \{[\s\S]*?\.captura \{\s*width: 175%;/);
+  });
+
+  it('sin @property, las donas van llenas desde el principio (sin un estado equivocado)', () => {
+    expect(fuente('correr-a-la-vista.ts')).toMatch(/'registerProperty' in CSS[\s\S]*sin-property/);
+    expect(fuente('MomentoComoVas.astro')).toMatch(
+      /:global\(\.sin-property\) \.momento \.dona__arcos \{\s*animation: none !important;[\s\S]*?mask: none;/,
+    );
+  });
+
   it('los marcos no cargan imágenes', () => {
     for (const archivo of ['Telefono.astro', 'Portatil.astro']) {
       // Sin los comentarios, que sí nombran el <img> que se le puede pasar.

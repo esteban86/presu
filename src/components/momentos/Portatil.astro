@@ -6,7 +6,8 @@
 // angosta hacia abajo, con el corte para abrir la tapa. Debajo, la sombra en el piso.
 //
 // Lo de adentro llega por el `slot`, como en `Telefono.astro`:
-// - un momento dibujado en código: dentro de `.lienzo`, 1em = 1/64 del ancho de la pantalla. La
+// - un momento dibujado en código: dentro de `.lienzo`, 1em = 1/64 del ancho de la pantalla (1/40 en
+//   una pantalla angosta, para que la letra no baje de ~7 px). La
 //   pantalla tiene proporción fija (3024 × 1964), así que lo de adentro escala sin reacomodarse;
 // - o una captura real: un `<img>` como único hijo llena la pantalla exacta (`object-fit: cover`,
 //   arriba). Con una captura, `barraDeMenu={false}`.
@@ -112,6 +113,13 @@ const { ancho = 780, inclinacion = 'none', barraDeMenu = true, decorativo = true
     font-size: calc(100cqi / 64);
     font-family: var(--font-body);
     color: var(--text-primary);
+  }
+  /* En una pantalla angosta (el celular), la letra no baja de ~7 px: 1em = 1/40 del ancho. Lo de
+     adentro decide qué recorte mostrar a esa escala (sus propias reglas @container). */
+  @container (max-width: 420px) {
+    .lienzo {
+      font-size: calc(100cqi / 40);
+    }
   }
   .lienzo > :global(img) {
     position: absolute;
@@ -222,10 +230,10 @@ const { ancho = 780, inclinacion = 'none', barraDeMenu = true, decorativo = true
   }
 
   :global([data-momento].animada:not(.corre)) .mac--derecha .mac__cuerpo {
-    transform: rotateY(-14deg) rotateX(6deg);
+    transform: rotateY(-10deg) rotateX(4deg);
   }
   :global([data-momento].animada:not(.corre)) .mac--izquierda .mac__cuerpo {
-    transform: rotateY(14deg) rotateX(6deg);
+    transform: rotateY(10deg) rotateX(4deg);
   }
   :global([data-momento].animada:not(.corre)) .mac--izquierda .piso,
   :global([data-momento].animada:not(.corre)) .mac--derecha .piso {

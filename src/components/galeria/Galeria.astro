@@ -4,10 +4,13 @@
 //
 // - Un MacBook grande con las cuatro pantallas del escritorio. Se cambian con las pestañas de abajo
 //   y, a la vista y sin «reducir movimiento», solas cada 5 s con un fundido (`galeria.ts`). Las
-//   capturas del escritorio son recortes del área de contenido, sin la barra lateral: se dibuja la
-//   barra lateral de la app y el título de la pantalla, y la captura va arriba a su ancho natural;
-//   lo que sobra abajo es el fondo de la app (#16151a), nunca se estira. «Ritmo del mes» es el cajón
-//   de una categoría: va como cajón a la derecha, sobre Categorías atenuada.
+//   capturas del escritorio son recortes del área de contenido, sin la barra lateral: cada una va en
+//   una ventana de la app (barra lateral y título dibujados) con la medida justa de su captura,
+//   sobre el fondo de escritorio del Mac. Así no queda ninguna franja vacía y nada se estira.
+//   «Ritmo del mes» es el cajón de una categoría: su ventana va a toda la altura, con el cajón a la
+//   derecha sobre Categorías atenuada.
+// - En una pantalla angosta (el celular), el MacBook muestra un recorte ampliado de lo importante de
+//   cada captura, sin la ventana, para que la letra de la captura no quede ilegible.
 // - Dos iPhone al lado, montados un poco uno sobre otro. Sus capturas traen su propia barra de
 //   estado: el marco no dibuja la suya (`barraDeEstado={false}`), y su Dynamic Island queda encima
 //   de la de la captura, en el mismo lugar.
@@ -26,6 +29,23 @@ const img = (src: string) => {
 };
 
 const MENU = ['Inicio', 'Movimientos', 'Categorías', 'Cuentas', 'Análisis'];
+
+// La medida de cada ventana, en em de la pantalla del MacBook (1em = 1/64 de su ancho; la pantalla
+// mide 64 × 41,6 em y la barra de menú 1,55). La ventana es tan ancha como cabe (ANCHO_MAX) salvo
+// que su captura la haga más alta que la pantalla (ALTO_MAX): entonces se angosta.
+const LADO = 10.5; // la barra lateral
+const AIRE_X = 3.6; // el margen del contenido, a los dos lados
+const TITULO = 4.3; // el título y su aire de arriba
+const AIRE_ABAJO = 1.6;
+const ANCHO_MAX = 60;
+const ALTO_MAX = 36;
+const anchoDeLaVentana = (c: { width: number; height: number }) => {
+  const proporcion = c.height / c.width;
+  const ancho = ANCHO_MAX - LADO - AIRE_X;
+  const alto = TITULO + ancho * proporcion + AIRE_ABAJO;
+  if (alto <= ALTO_MAX) return ANCHO_MAX;
+  return (ALTO_MAX - TITULO - AIRE_ABAJO) / proporcion + LADO + AIRE_X;
+};
 const escritorio = [
   {
     nombre: 'Inicio',
@@ -84,26 +104,32 @@ const celular = [
                 data-activa={i === 0 ? '' : undefined}
                 aria-hidden={i === 0 ? undefined : 'true'}
               >
-                <aside class="lado" aria-hidden="true">
-                  <span class="marca-presu">presu</span>
-                  {MENU.map((m) => (
-                    <span class:list={['lado__item', m === p.activo && 'lado__item--activo']}>{m}</span>
-                  ))}
-                </aside>
-                <div class="contenido">
-                  <p class="contenido__titulo" aria-hidden="true">
-                    {p.titulo ?? p.nombre}
-                  </p>
-                  {p.cajon && p.fondo ? (
-                    <>
-                      <img class="captura captura--atenuada" {...p.fondo} alt="" loading="lazy" decoding="async" />
-                      <div class="cajon">
-                        <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
-                      </div>
-                    </>
-                  ) : (
-                    <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
-                  )}
+                <div
+                  class:list={['ventana-app', p.cajon && 'ventana-app--alta']}
+                  style={`--ancho-ventana:${(p.cajon ? ANCHO_MAX : anchoDeLaVentana(p.captura)).toFixed(2)}em`}
+                >
+                  <aside class="lado" aria-hidden="true">
+                    <span class="luces"><i /><i /><i /></span>
+                    <span class="marca-presu">presu</span>
+                    {MENU.map((m) => (
+                      <span class:list={['lado__item', m === p.activo && 'lado__item--activo']}>{m}</span>
+                    ))}
+                  </aside>
+                  <div class="contenido">
+                    <p class="contenido__titulo" aria-hidden="true">
+                      {p.titulo ?? p.nombre}
+                    </p>
+                    {p.cajon && p.fondo ? (
+                      <>
+                        <img class="captura captura--atenuada" {...p.fondo} alt="" loading="lazy" decoding="async" />
+                        <div class="cajon">
+                          <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
+                        </div>
+                      </>
+                    ) : (
+                      <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
+                    )}
+                  </div>
                 </div>
               </div>
             ))
@@ -132,7 +158,7 @@ const celular = [
     {
       celular.map((p, i) => (
         <figure class:list={['pieza', 'pieza--iphone', `pieza--iphone-${i}`]}>
-          <Telefono ancho={250} barraDeEstado={false} decorativo={false}>
+          <Telefono ancho={260} barraDeEstado={false} decorativo={false}>
             <img {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
           </Telefono>
           <figcaption class="pie">{p.nombre}</figcaption>
@@ -169,26 +195,27 @@ const celular = [
     flex-direction: column;
     align-items: center;
     gap: var(--space-8);
-    width: min(100% - 200px, 860px);
+    width: min(100% - 330px, 860px);
   }
   /* Los dos iPhone, montados sobre el borde derecho del MacBook, uno un poco detrás del otro. */
+  /* Los dos iPhone, a la derecha y escalonados: se tocan apenas, y las dos pantallas se leen. */
   .pieza--iphone {
     position: absolute;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--space-3);
-    width: 250px;
+    width: 230px;
   }
   .pieza--iphone-0 {
     z-index: 3;
-    right: 120px;
-    bottom: 56px;
+    right: 232px;
+    bottom: 40px;
   }
   .pieza--iphone-1 {
     z-index: 2;
     right: 0;
-    bottom: 150px;
+    bottom: 120px;
   }
   /* En el escritorio los iPhone van montados y su rótulo quedaría tapado: solo en la fila del celular. */
   .pie {
@@ -201,31 +228,67 @@ const celular = [
   }
 
   /* ───────── Dentro de la pantalla del MacBook (1em = 1/64 de su ancho) ───────── */
+  /* El fondo de escritorio del Mac: oscuro, con el verde de Presu y un poco de índigo. */
   .pantallas {
     position: relative;
     flex: 1;
     min-height: 0;
-    background: #16151a;
+    background:
+      radial-gradient(60% 70% at 18% 20%, rgba(52, 211, 153, 0.28), transparent 70%),
+      radial-gradient(55% 65% at 85% 85%, rgba(129, 140, 248, 0.24), transparent 70%),
+      radial-gradient(80% 60% at 60% 10%, rgba(42, 44, 110, 0.6), transparent 75%),
+      linear-gradient(160deg, #0d1512, #0b0b14 55%, #120f1c);
   }
   .pantalla-app {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: 10.5em 1fr;
-    background: #16151a;
+    place-items: center;
     opacity: 0;
     transition: opacity 0.7s ease;
   }
   .pantalla-app[data-activa] {
     opacity: 1;
   }
+  .ventana-app {
+    width: var(--ancho-ventana);
+    display: grid;
+    grid-template-columns: 10.5em 1fr;
+    overflow: hidden;
+    border-radius: 0.9em;
+    background: #16151a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 0.3em 0.8em rgba(0, 0, 0, 0.35),
+      0 2em 4em -0.5em rgba(0, 0, 0, 0.6);
+  }
+  .ventana-app--alta {
+    height: 36em;
+  }
   .lado {
     display: flex;
     flex-direction: column;
     gap: 0.25em;
-    padding: 1.6em 1em;
+    padding: 1em 1em 1.4em;
     background: #111014;
     border-right: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .luces {
+    display: flex;
+    gap: 0.45em;
+    margin: 0 0 1.2em 0.3em;
+  }
+  .luces i {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .luces i:nth-child(2) {
+    background: #febc2e;
+  }
+  .luces i:nth-child(3) {
+    background: #28c840;
   }
   .marca-presu {
     position: relative;
@@ -263,7 +326,7 @@ const celular = [
     position: relative;
     min-width: 0;
     overflow: hidden;
-    padding: 1.5em 1.8em 0;
+    padding: 1.5em 1.8em 1.6em;
   }
   .contenido__titulo {
     margin: 0 0 0.9em;
@@ -276,6 +339,7 @@ const celular = [
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 0.3em;
   }
   .captura--atenuada {
     opacity: 0.35;
@@ -285,10 +349,54 @@ const celular = [
     top: 0;
     right: 0;
     bottom: 0;
-    width: 40%;
+    width: 42%;
     background: #16151a;
     border-left: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: -2em 0 4em rgba(0, 0, 0, 0.55);
+  }
+  .cajon .captura {
+    border-radius: 0;
+  }
+
+  /* En una pantalla angosta: sin ventana ni fondo de escritorio, un recorte ampliado de cada captura
+     (lo de arriba a la izquierda, donde está lo importante), para que su letra se lea. */
+  @container (max-width: 420px) {
+    .pantalla-app {
+      place-items: stretch;
+    }
+    .ventana-app,
+    .ventana-app--alta {
+      width: auto;
+      height: auto;
+      display: block;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .lado,
+    .contenido__titulo,
+    .captura--atenuada {
+      display: none;
+    }
+    .contenido {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+    }
+    .captura {
+      width: 175%;
+      max-width: none;
+      border-radius: 0;
+    }
+    .cajon {
+      position: static;
+      width: 100%;
+      border: 0;
+      box-shadow: none;
+    }
+    .cajon .captura {
+      width: 100%;
+    }
   }
 
   /* ───────── Las pestañas ───────── */
@@ -342,13 +450,17 @@ const celular = [
   /* ───────── Pantallas medianas: los iPhone, más chicos ───────── */
   @media (max-width: 1100px) {
     .pieza--mac {
-      width: min(100% - 150px, 860px);
+      width: min(100% - 250px, 860px);
     }
     .pieza--iphone {
-      width: 200px;
+      width: 172px;
     }
     .pieza--iphone-0 {
-      right: 90px;
+      right: 176px;
+      bottom: 40px;
+    }
+    .pieza--iphone-1 {
+      bottom: 100px;
     }
   }
 
