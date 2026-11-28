@@ -3,6 +3,9 @@
 // estilos base de cada momento SON ese cuadro, y `.animada` agrega la animación encima.
 // `.corre` la suelta mientras la pieza está a la vista; al salir, se pausa donde iba.
 const reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Sin `@property` (navegadores viejos), una propiedad propia no se anima: salta de un valor al otro.
+// Lo que se anima así (el llenado de las donas) muestra su cuadro final desde el principio.
+if (!('registerProperty' in CSS)) document.documentElement.classList.add('sin-property');
 const piezas = Array.from(document.querySelectorAll<HTMLElement>('[data-momento]'));
 
 function preparar(): void {

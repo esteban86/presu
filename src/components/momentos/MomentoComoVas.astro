@@ -546,6 +546,46 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
     color: var(--text-secondary);
   }
 
+  /* ───────── Pantalla angosta (1em = 1/40 del ancho): el veredicto y las donas, en grande ───────── */
+  @container (max-width: 420px) {
+    .escritorio {
+      grid-template-columns: 1fr;
+    }
+    .lado,
+    .titulo {
+      display: none;
+    }
+    .app {
+      padding: 1.2em 1.4em;
+      gap: 1em;
+    }
+    .veredicto__frase {
+      font-size: 1.35em;
+    }
+    .fila-de-tarjetas {
+      display: block;
+      flex: none;
+    }
+    /* A esta escala no caben las dos tarjetas: van el veredicto y las donas, que es lo que se lee. */
+    .tarjeta--ritmo {
+      display: none;
+    }
+    .donas {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.4em;
+    }
+    .dona__aro {
+      width: 4.4em;
+      height: 4.4em;
+    }
+    .dona__nombre {
+      font-size: 0.7em;
+    }
+    .leyenda-donas {
+      display: none;
+    }
+  }
+
   /* ───────── La escena, en el tiempo ───────── */
   .momento.animada .app {
     animation: m2-app var(--ciclo) linear infinite both;
@@ -559,6 +599,12 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
   .momento.animada .dona__arcos {
     animation: m2-llena var(--ciclo) linear infinite both;
     animation-delay: var(--adelanto);
+  }
+  /* Sin `@property` el llenado saltaría de vacío a lleno: las donas van llenas desde el principio. */
+  :global(.sin-property) .momento .dona__arcos {
+    animation: none !important;
+    -webkit-mask: none;
+    mask: none;
   }
   .momento.animada .dona__pct {
     animation: m2-pct var(--ciclo) linear infinite both;
