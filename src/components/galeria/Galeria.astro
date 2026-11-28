@@ -7,7 +7,7 @@
 //   capturas del escritorio son recortes del área de contenido, sin la barra lateral: cada una va en
 //   una ventana de la app (barra lateral y título dibujados) con la medida justa de su captura,
 //   sobre el fondo de escritorio del Mac. Así no queda ninguna franja vacía y nada se estira.
-//   «Ritmo del mes» es el cajón de una categoría: su ventana va a toda la altura, con el cajón a la
+//   «Una categoría» es el cajón de una categoría: su ventana va a toda la altura, con el cajón a la
 //   derecha sobre Categorías atenuada.
 // - En una pantalla angosta (el celular), el MacBook muestra un recorte ampliado de lo importante de
 //   cada captura, sin la ventana, para que la letra de la captura no quede ilegible.
@@ -54,7 +54,7 @@ const escritorio = [
     alt: 'Inicio de Presu en el Mac: el veredicto del mes, lo que entró y salió, y tus topes por categoría',
   },
   {
-    nombre: 'Ritmo del mes',
+    nombre: 'Una categoría',
     activo: 'Categorías',
     fondo: img('/capturas/escritorio-categorias.webp'),
     titulo: 'Categorías',
@@ -100,6 +100,7 @@ const celular = [
                 class="pantalla-app"
                 id={`galeria-pantalla-${i}`}
                 role="tabpanel"
+                aria-labelledby={`galeria-pestana-${i}`}
                 data-pantalla={i}
                 data-activa={i === 0 ? '' : undefined}
                 aria-hidden={i === 0 ? undefined : 'true'}

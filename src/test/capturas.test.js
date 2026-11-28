@@ -4,7 +4,8 @@
  * docs/web/capturas.md) y van dentro de los marcos realistas (`Portatil.astro`, `Telefono.astro`).
  *
  * - Cada `<img>` de `/capturas/` tiene `alt` en español sin cifras, `width` y `height` iguales a los
- *   del archivo (sin saltos al cargar) y carga perezosa: la galería va lejos del pliegue.
+ *   del archivo (sin saltos al cargar) y carga perezosa: la galería va lejos del pliegue. La única
+ *   que carga de una es la del hero (arriba del pliegue, `fetchpriority="high"`).
  * - Cada archivo de `public/capturas/` está en la galería y pesa como mucho 400 KB.
  * - No queda ningún hueco de captura (`.hueco-captura`).
  * - En el iPhone, la captura es hija directa de la pantalla (la llena con `object-fit: cover`) y el
@@ -43,13 +44,14 @@ const capturasDe = (doc) =>
 const galeriaDe = (doc) => buscar(doc, (n) => atributo(n, 'data-galeria') !== undefined)[0];
 
 describe('capturas reales en la galería «Así se ve Presu»', () => {
-  it('hay una galería con las capturas, y fuera de ella no hay ninguna', () => {
+  it('hay una galería con las capturas, y fuera de ella solo la del hero', () => {
     const doc = cargar();
     const galeria = galeriaDe(doc);
     expect(galeria, 'falta [data-galeria]').toBeDefined();
     const todas = capturasDe(doc);
-    expect(todas.length).toBeGreaterThanOrEqual(6);
-    expect(capturasDe(galeria).length).toBe(todas.length);
+    expect(capturasDe(galeria).length).toBeGreaterThanOrEqual(6);
+    const [hero] = buscar(doc, (n) => n.nodeName === 'section' && clases(n).includes('hero'));
+    expect(capturasDe(galeria).length + capturasDe(hero).length).toBe(todas.length);
   });
 
   it('cada captura con texto alternativo tiene alt en español sin cifras, width, height y carga perezosa', () => {
@@ -57,7 +59,7 @@ describe('capturas reales en la galería «Así se ve Presu»', () => {
       const src = atributo(img, 'src');
       const alt = atributo(img, 'alt');
       expect(alt, `${src} sin atributo alt`).toBeDefined();
-      // La de fondo del cajón de «Ritmo del mes» es decorativa (alt vacío); las demás dicen qué pantalla es.
+      // La de fondo del cajón de «Una categoría» es decorativa (alt vacío); las demás dicen qué pantalla es.
       if (alt !== '') {
         expect(alt.length, `${src}: alt muy corto`).toBeGreaterThan(20);
         expect(alt, `${src}: alt con cifras`).not.toMatch(MONTO);
@@ -66,7 +68,8 @@ describe('capturas reales en la galería «Así se ve Presu»', () => {
       const { ancho, alto } = dimensionesWebp(src);
       expect(atributo(img, 'width'), `${src} width`).toBe(String(ancho));
       expect(atributo(img, 'height'), `${src} height`).toBe(String(alto));
-      expect(atributo(img, 'loading'), `${src} sin loading="lazy"`).toBe('lazy');
+      const enElHero = atributo(img, 'fetchpriority') === 'high';
+      expect(atributo(img, 'loading'), `${src}: loading`).toBe(enElHero ? 'eager' : 'lazy');
     }
   });
 
@@ -88,7 +91,7 @@ describe('capturas reales en la galería «Así se ve Presu»', () => {
     expect(existsSync(CARPETA), 'falta public/capturas').toBe(true);
     const archivos = readdirSync(CARPETA).filter((f) => !f.startsWith('.'));
     expect(archivos.length).toBeGreaterThan(0);
-    const usadas = new Set(capturasDe(cargar()).map((i) => atributo(i, 'src').slice('/capturas/'.length)));
+    const usadas = new Set(capturasDe(galeriaDe(cargar())).map((i) => atributo(i, 'src').slice('/capturas/'.length)));
     for (const f of archivos) {
       expect(statSync(join(CARPETA, f)).size, `${f} pesa más de 400 KB`).toBeLessThanOrEqual(TOPE_DE_PESO);
       expect(usadas, `${f} no se usa`).toContain(f);
@@ -126,6 +129,10 @@ describe('capturas reales en la galería «Así se ve Presu»', () => {
     for (const p of pestanas) {
       const id = atributo(p, 'aria-controls');
       expect(paneles.map((x) => atributo(x, 'id'))).toContain(id);
+    }
+    for (const panel of paneles) {
+      const pestana = atributo(panel, 'aria-labelledby');
+      expect(pestanas.map((x) => atributo(x, 'id')), 'panel sin aria-labelledby a su pestaña').toContain(pestana);
     }
     expect(pestanas.filter((p) => atributo(p, 'aria-selected') === 'true').length).toBe(1);
     expect(paneles.filter((p) => atributo(p, 'aria-hidden') !== 'true').length).toBe(1);

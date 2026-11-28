@@ -11,7 +11,7 @@
 // Los momentos (`src/components/momentos/`) están hechos en código, con las cifras de la base
 // de demostración (`src/data/momentos.json` y `cifras-de-la-demo.json`, que escribe
 // `scripts/actualizar-datos-de-la-demo.mjs`). El video (Tarea 9) todavía no existe: en su
-// lugar va un hueco marcado (`.hueco-vsl`), que esa tarea reemplaza por `Vsl`.
+// lugar, el hero muestra la captura real del Inicio en un iPhone (sin botón de reproducir).
 //
 // El markup del hero conserva el contrato de DOM de los scripts de la lista:
 // #hero-form + #hero-email + #hero-err + #hero-ok, #waitlist-form, .proof .count.
@@ -22,8 +22,17 @@ import MomentoEntraSolo from '../components/momentos/MomentoEntraSolo.astro';
 import MomentoComoVas from '../components/momentos/MomentoComoVas.astro';
 import MomentoQueViene from '../components/momentos/MomentoQueViene.astro';
 import Galeria from '../components/galeria/Galeria.astro';
+import Telefono from '../components/momentos/Telefono.astro';
+import { dimensionesWebp } from '../lib/dimensiones-webp.js';
 import homeJsonLd from '../data/home-jsonld.json';
 import afirmaciones from '../data/afirmaciones.json';
+
+// El iPhone del hero: la captura real del Inicio, con su ancho y alto leídos del archivo.
+const capturaDelHero = (() => {
+  const src = '/capturas/celular-inicio.webp';
+  const { ancho, alto } = dimensionesWebp(src);
+  return { src, width: ancho, height: alto };
+})();
 
 // Turnstile: solo se renderiza si hay site key (build-time). Sin ella, el widget
 // no aparece y el worker no exige token (rollout inerte hasta provisionar).
@@ -71,15 +80,16 @@ const verbos = [
   },
   {
     n: '2',
-    titulo: 'Se ordena solo',
-    afirma: ['ordena-categorias', 'ordena-fijos', 'ordena-topes'],
+    // El título dice lo que muestra el momento: el veredicto, las donas de tus topes y el ritmo.
+    titulo: 'Te dice cómo vas',
+    afirma: ['vas-tope', 'ordena-topes', 'ordena-categorias', 'vas-mes-pasado'],
     // El Inicio del Mac: el veredicto del mes, las donas de tus topes y el ritmo (`MomentoComoVas`).
     momento: 'como-vas',
   },
   {
     n: '3',
-    titulo: 'Te dice cómo vas',
-    afirma: ['vas-tope', 'vas-viene', 'vas-mes-pasado'],
+    titulo: 'Sabes qué viene',
+    afirma: ['ordena-fijos', 'vas-viene'],
     // «Lo que viene» solo está probado en el iPhone: va en un iPhone (`MomentoQueViene`).
     momento: 'que-viene',
   },
@@ -88,7 +98,7 @@ const verbos = [
 // 6 · Lo que te llevas por entrar ahora. Sin cifras ni nada de plata (CA8, CA15); no afirma nada de la app.
 const loQueTeLlevas = [
   { titulo: 'Entras primero', texto: 'Te escribimos apenas abra, antes que al resto.' },
-  { titulo: 'Decides qué sigue', texto: 'Nos dices qué función construimos después.' },
+  { titulo: 'Ayudas a decidir qué sigue', texto: 'Nos ayudas a decidir qué construimos después.' },
 ];
 
 // 7 · Preguntas frecuentes. Las que afirman algo de la app salen del inventario; la de la
@@ -103,10 +113,14 @@ const faqs: { q: string; afirma?: string; a?: string; open?: boolean }[] = [
   { q: '¿Unirme a la lista cuesta algo?', a: 'No. Solo te pedimos tu correo para avisarte cuando abramos.' },
 ];
 const respuesta = (f: (typeof faqs)[number]): string => (f.afirma ? t(f.afirma) : (f.a ?? ''));
+// La descripción de la app en el JSON-LD y la meta descripción salen del inventario: ninguna
+// afirmación vive fuera de afirmaciones.json.
 const jsonLd = {
   ...homeJsonLd,
   '@graph': [
-    ...homeJsonLd['@graph'],
+    ...homeJsonLd['@graph'].map((n) =>
+      n['@type'] === 'SoftwareApplication' ? { ...n, description: t('jsonld-descripcion') } : n,
+    ),
     {
       '@type': 'FAQPage',
       '@id': 'https://presu.io/#faq',
@@ -122,7 +136,7 @@ const jsonLd = {
 
 <Base
   title="Presu — App de finanzas personales para Colombia | Sabes cómo vas este mes"
-  description="¿Llega fin de mes y no sabes en qué se te fue la plata? Presu lee los movimientos de tu correo y tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Únete a la lista de espera."
+  description={t('meta-descripcion')}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 
@@ -164,15 +178,23 @@ const jsonLd = {
         {TURNSTILE_SITE_KEY && <div id="ts-hero" class="cf-turnstile ts-widget" data-sitekey={TURNSTILE_SITE_KEY} data-size="flexible" data-appearance="interaction-only"></div>}
       </div>
 
-      <!-- Derecha: el video (Tarea 9 lo reemplaza por `Vsl`). -->
+      <!-- Derecha: la captura real del Inicio en un iPhone (Tarea 9 la reemplaza por `Vsl`). -->
       <div class="hero-viz">
         <div class="hero-shot-glow" aria-hidden="true"></div>
-        <div class="hueco-vsl" role="img" aria-label="Aquí va el video: Presu de verdad, en el Mac y en el iPhone">
-          <span class="hueco-vsl__play" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg>
-          </span>
-          <span class="hueco-rotulo">Video · 60 a 90 segundos</span>
-          <span class="hueco-nota">Presu de verdad, en el Mac y en el iPhone</span>
+        {/* Tarea 9: el video (`Vsl`) reemplaza este iPhone. Mientras tanto, la captura real del Inicio,
+            cargada de una: está arriba del pliegue y es lo primero que se ve. */}
+        <div class="hero-telefono">
+          <Telefono ancho={320} barraDeEstado={false} decorativo={false}>
+            <img
+              src={capturaDelHero.src}
+              width={capturaDelHero.width}
+              height={capturaDelHero.height}
+              alt="Inicio de Presu en el iPhone, con lo que llevas en el mes y los movimientos de hoy"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </Telefono>
         </div>
       </div>
     </div>
@@ -356,8 +378,7 @@ const jsonLd = {
   {TURNSTILE_SITE_KEY && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
 </Base>
 
-<!-- Estilos globales: los tocan/inyectan countdown.js y waitlist.js
-     (el .mark inicial se vuelve .mintword tras el flip; el badge inyecta .ping). -->
+<!-- Estilos globales del marcador (.mark) y sus variantes, que usan varias secciones. -->
 <style is:global>
   .mark,
   .mintword {
@@ -694,50 +715,11 @@ const jsonLd = {
   /* ───────── Huecos: pantallazos (Tarea 8) y video (Tarea 9) ─────────
      Un panel oscuro enmarcado con su rótulo, para que la página se vea terminada
      mientras llegan las piezas reales. Lo reemplazan `Captura` y `Vsl`. */
-  .hueco-vsl {
+  .hero-telefono {
     position: relative;
     z-index: 1;
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: var(--space-2);
-    padding: var(--space-6);
-    text-align: center;
-    background:
-      radial-gradient(120% 80% at 50% 0%, rgba(52, 211, 153, 0.08), transparent 60%),
-      var(--surface-alt);
-    border: 1px solid var(--border);
-    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
-  }
-  .hueco-vsl {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xl);
-  }
-  .hueco-vsl__play {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 72px;
-    height: 72px;
-    margin-bottom: var(--space-2);
-    border-radius: 50%;
-    background: var(--presu-emerald);
-    color: var(--text-on-accent);
-    box-shadow: var(--shadow-accent);
-  }
-  .hueco-rotulo {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--text-secondary);
-  }
-  .hueco-nota {
-    font-size: var(--text-caption);
-    color: var(--text-tertiary);
   }
 
   /* ───────────────── Cabeceras de sección ───────────────── */
@@ -1367,12 +1349,6 @@ const jsonLd = {
     .verbos {
       gap: var(--space-16);
     }
-    .hueco-rotulo {
-      font-size: 0.62rem;
-    }
-    .hueco-nota {
-      display: none;
-    }
     .sec-head h2,
     .privacy h2,
     .familia h2 {
@@ -1386,7 +1362,7 @@ const jsonLd = {
 
 <script>
   import { apiBase } from '../scripts/api.js';
-  import { send, isNuevaOla } from '../scripts/waitlist.js';
+  import { send } from '../scripts/waitlist.js';
 
   const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1650,22 +1626,22 @@ const jsonLd = {
       }
       heroErr.style.display = 'none';
       btnLoading(heroForm, true);
-      const late = isNuevaOla();
+      // `origen: 'tanda2'`: es lo que producción mandó siempre desde el hero (la portada vieja
+      // pasaba a «Nueva Ola» con la cuenta regresiva vencida). El Worker cuenta la cohorte con él
+      // (`cohortOf`, worker/waitlist.js) y el panel la segmenta (admin.astro): no se cambia.
       tsTokenReady('ts-hero').then((tok) => send(
-        { perfil: 'persona', correo: email, origen: late ? 'tanda2' : 'hero', ref: REF, turnstile: tok },
+        { perfil: 'persona', correo: email, origen: 'tanda2', ref: REF, turnstile: tok },
         (res) => {
           heroForm.style.display = 'none';
-          if (late) {
-            heroOk.querySelector('strong')!.textContent = '¡Listo, estás en la Nueva Ola! 🌊';
-            heroOk.querySelector('span span')!.textContent =
-              'Te avisamos apenas abramos cupos. Comparte tu link para subir en la fila.';
-          }
+          heroOk.querySelector('strong')!.textContent = '¡Listo, ya estás dentro!';
+          heroOk.querySelector('span span')!.textContent =
+            'Te avisamos apenas abramos cupos. Comparte tu link para subir en la fila.';
           heroOk.classList.remove('hidden');
           heroOk.classList.add('pop-in');
           if (res && (res as any).ref) heroOk.insertAdjacentHTML('afterend', referralCTA((res as any).ref));
           bumpCount();
           celebrate();
-          track('persona', late ? 'tanda2' : 'hero');
+          track('persona', 'tanda2');
           openConnect(email, (res as any)?.st);
         },
         () => {
@@ -1677,9 +1653,8 @@ const jsonLd = {
         () => {
           heroForm.style.display = 'none';
           heroOk.querySelector('strong')!.textContent = '¡Ya estás inscrito! 🎉';
-          heroOk.querySelector('span span')!.textContent = late
-            ? 'Si eres pionero, ya tienes acceso (revisa tu correo 📩).'
-            : 'Ese correo ya está inscrito. Te avisamos primero cuando abramos.';
+          heroOk.querySelector('span span')!.textContent =
+            'Ese correo ya está inscrito. Te avisamos primero cuando abramos.';
           heroOk.classList.remove('hidden');
           heroOk.classList.add('pop-in');
           openConnect(email);
