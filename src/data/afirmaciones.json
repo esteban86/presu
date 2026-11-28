@@ -144,12 +144,13 @@
     },
     {
       "id": "privacidad-texto",
-      "texto": "Tus movimientos viven en tu equipo, salvo lo que tú decidas activar. Si sincronizas el computador y el celular, viajan cifrados de extremo a extremo y en nuestro servidor no hay nada legible. Si enciendes la IA opcional, el texto viaja enmascarado.",
+      "texto": "Tus movimientos viven en tu equipo, salvo lo que tú decidas activar. Si sincronizas el computador y el celular, viajan cifrados de extremo a extremo y en nuestro servidor tus movimientos no se pueden leer. Si enciendes la IA opcional, el texto viaja con tu cédula y tus números de cuenta y de tarjeta tapados.",
       "prueba": [
         "electron/database/core.ts:717",
         "mobile/src/db/open.ts:122",
         "packages/core/src/crypto.ts:6",
-        "electron/services/ai-provider.ts:54"
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
       ],
       "aparatos": [
         "mac",
@@ -220,13 +221,14 @@
     },
     {
       "id": "faq-seguro",
-      "texto": "En tu equipo. Presu guarda tu base de datos en tu computador o en tu celular, no en un servidor nuestro, salvo lo que tú decidas activar. Si sincronizas los dos, tus movimientos viajan cifrados de extremo a extremo: la llave queda protegida con tu frase de acceso y en el servidor no hay nada legible, ni para nosotros. Si enciendes la IA opcional, el texto viaja enmascarado y las imágenes que eliges, como un pantallazo, van tal cual.",
+      "texto": "En tu equipo. Presu guarda tu base de datos en tu computador o en tu celular, no en un servidor nuestro, salvo lo que tú decidas activar. Si sincronizas los dos, tus movimientos viajan cifrados de extremo a extremo: la llave queda protegida con tu frase de acceso y en nuestro servidor tus movimientos no se pueden leer, ni por nosotros. Si enciendes la IA opcional, el texto viaja con tu cédula y tus números de cuenta y de tarjeta tapados, y las imágenes que eliges, como un pantallazo, van tal cual.",
       "prueba": [
         "electron/database/core.ts:717",
         "mobile/src/db/open.ts:122",
         "packages/core/src/crypto.ts:6",
         "electron/services/ai-provider.ts:54",
-        "electron/services/screenshot-extractor.ts:193"
+        "electron/services/screenshot-extractor.ts:193",
+        "packages/ingestion/src/pii.ts:17"
       ],
       "aparatos": [
         "mac",
@@ -248,8 +250,11 @@
     },
     {
       "id": "faq-bancos",
-      "texto": "Presu detecta el banco solo cuando importas el PDF de tu extracto. Si no reconoce el formato, la IA opcional lo lee con el texto enmascarado.",
-      "prueba": "electron/import/pipeline.ts:378",
+      "texto": "Cuando importas el PDF de tu extracto, Presu reconoce el banco por su cuenta. Si no reconoce el formato, la IA opcional lo lee con tu cédula y tus números de cuenta y de tarjeta tapados.",
+      "prueba": [
+        "electron/import/pipeline.ts:378",
+        "packages/ingestion/src/pii.ts:17"
+      ],
       "aparatos": [
         "mac",
         "windows"
@@ -277,6 +282,41 @@
         "package.json:63",
         "package.json:109",
         "mobile/app.json:20"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "meta-descripcion",
+      "texto": "¿Llega fin de mes y no sabes en qué se te fue la plata? Presu lee los movimientos de tu correo y tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Únete a la lista de espera.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "electron/services/gmail-statement-sync.ts:380",
+        "mobile/src/correo/lectura-automatica.ts:219",
+        "packages/core/src/budget-pace.ts:504"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "jsonld-descripcion",
+      "texto": "Presu lee los movimientos de tu correo y de tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Tus datos viven en tu equipo, salvo lo que tú actives, y la sincronización va cifrada de extremo a extremo.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "electron/services/gmail-statement-sync.ts:380",
+        "mobile/src/correo/lectura-automatica.ts:219",
+        "packages/core/src/budget-pace.ts:504",
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
       ],
       "aparatos": [
         "mac",

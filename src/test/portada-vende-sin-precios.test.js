@@ -12,6 +12,12 @@
  * - Presu llega a Mac, Windows e iPhone a la vez (decisión del fundador, 2026-11-27):
  *   la página no dice que el celular «ya está», ni que viene «próximamente».
  *
+ * Nota para el fundador (revisión final, #39): la captura real de «Lo que viene» del iPhone
+ * (`public/capturas/celular-lo-que-viene.webp`) dice «pago» («Tus pagos fijos», «Cada pago dice de
+ * dónde salió el dato»). Ahí «pago» son las cuentas de la persona (arriendo, servicios), no algo que
+ * Presu cobra, y es la pantalla tal cual: se acepta sin recortarla. Esta prueba lee el TEXTO de la
+ * página, no lo que hay dentro de las imágenes; en el texto de la portada la palabra sigue prohibida.
+ *
  * Se revisa el HTML CONSTRUIDO. Corre `npm run build` antes.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -155,13 +161,25 @@ describe('el hero es el dolor (§6.1)', () => {
     expect(dentroDe(h1[0].ancestros, esHero), 'el h1 vive en el hero').toBe(true);
   });
 
-  it('el hero trae el lugar del video', () => {
+  it('el hero trae una pieza real (el video, o la captura del Inicio en un iPhone) y ningún botón de reproducir falso', () => {
     const { todos } = cargar();
-    const video = todos.filter(
-      ({ n, ancestros }) =>
-        dentroDe(ancestros, esHero) && (clases(n).includes('hueco-vsl') || n.tagName === 'video'),
+    const enHero = todos.filter(({ ancestros }) => dentroDe(ancestros, esHero));
+    const video = enHero.filter(({ n }) => n.tagName === 'video');
+    const captura = enHero.filter(
+      ({ n }) => n.tagName === 'img' && (atributo(n, 'src') ?? '').startsWith('/capturas/'),
     );
-    expect(video.length, 'falta el VSL (o su hueco) en el hero').toBeGreaterThan(0);
+    expect(video.length + captura.length, 'el hero no muestra nada de la app').toBeGreaterThan(0);
+    for (const { n } of captura) {
+      expect(atributo(n, 'loading'), 'la captura del hero carga de una').toBe('eager');
+      expect(atributo(n, 'fetchpriority')).toBe('high');
+      expect(atributo(n, 'width')).toMatch(/^[1-9]\d*$/);
+      expect(atributo(n, 'height')).toMatch(/^[1-9]\d*$/);
+    }
+    // Sin video, nada que prometa uno: ni el hueco viejo ni su rótulo.
+    if (video.length === 0) {
+      expect(enHero.filter(({ n }) => clases(n).some((c) => c.startsWith('hueco')))).toEqual([]);
+      expect(colapsar(enHero.map(({ n }) => texto(n)).join(' '))).not.toMatch(/video|segundos/i);
+    }
   });
 
   it('Presu llega a todos los aparatos a la vez: nada de «ya está» ni «próximamente»', () => {

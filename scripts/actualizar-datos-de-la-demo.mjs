@@ -10,8 +10,9 @@
  *   · `ritmo`: «Te dice cómo vas». El veredicto lo arma `buildVerdict` del ESCRITORIO
  *     (`src/lib/verdict.ts` de la app), con el ritmo de `computeBudgetPace` del núcleo sobre los
  *     gastos diarios de las categorías con tope (este mes hasta hoy y los meses de historia).
- *   · `loQueViene`: «Lo que viene». Los pagos que se repiten cada mes desde una cuenta de ahorros,
- *     en su próxima fecha después de hoy, corrida al día hábil anterior como en la app
+ *   · `loQueViene`: «Lo que viene». Los pagos fijos estimados que el celular deja entrar, con el
+ *     detector y el monto de la app (`leerSeriesDeLaBase`, `precioQueSeProyecta`) sobre la base
+ *     sembrada, en su próxima fecha después de hoy, corrida al día hábil anterior
  *     (`correrAlHabil(…, "antes")`). Sin tarjetas: la demo no tiene extractos de tarjeta.
  *
  * Todo es sintético: no abre ninguna base de verdad ni sale a la red.
@@ -49,6 +50,64 @@ execFileSync(
   { cwd: APP, stdio: 'inherit' },
 );
 const cifras = JSON.parse(readFileSync(SALIDA_CIFRAS, 'utf8'));
+
+/** Lo mínimo de `SqliteAdapter` sobre sql.js, como el exportador de la app. */
+function adaptador(db) {
+  const conParametros = (stmt, params) => {
+    if (params.length) stmt.bind(params);
+    return stmt;
+  };
+  return {
+    prepare(sql) {
+      return {
+        run(...params) {
+          const stmt = db.prepare(sql);
+          try {
+            stmt.run(params);
+          } finally {
+            stmt.free();
+          }
+          const id = db.exec('SELECT last_insert_rowid() AS id');
+          return { changes: db.getRowsModified(), lastInsertRowid: id.length ? Number(id[0].values[0][0]) : 0 };
+        },
+        get(...params) {
+          const stmt = conParametros(db.prepare(sql), params);
+          try {
+            return stmt.step() ? stmt.getAsObject() : undefined;
+          } finally {
+            stmt.free();
+          }
+        },
+        all(...params) {
+          const stmt = conParametros(db.prepare(sql), params);
+          const filas = [];
+          try {
+            while (stmt.step()) filas.push(stmt.getAsObject());
+          } finally {
+            stmt.free();
+          }
+          return filas;
+        },
+      };
+    },
+    exec(sql) {
+      db.exec(sql);
+    },
+    transaction(fn) {
+      return (...args) => {
+        db.exec('BEGIN');
+        try {
+          const r = fn(...args);
+          db.exec('COMMIT');
+          return r;
+        } catch (e) {
+          db.exec('ROLLBACK');
+          throw e;
+        }
+      };
+    },
+  };
+}
 
 // 2 · La misma base, en memoria.
 const require = createRequire(import.meta.url);
@@ -225,22 +284,73 @@ const proxima = (dia) => {
   const cruda = enEste > hoy ? enEste : `${mesSiguiente}-${String(dia).padStart(2, '0')}`;
   return nucleo.correrAlHabil(cruda, 'antes');
 };
-const series = new Map();
-for (const m of base.movimientos) {
-  if (!m.fecha.startsWith(`${mes}-`) || !esGasto(m) || cuenta.get(m.cuenta).tipo !== 'bank_account') continue;
-  // Se repite: el mismo comercio, desde la misma cuenta, UNA vez al mes y el mismo día, en tres meses o más.
-  const ocurrencias = base.movimientos.filter((x) => x.comercio === m.comercio && x.cuenta === m.cuenta && esGasto(x));
-  const porMes = new Map();
-  for (const x of ocurrencias) porMes.set(x.fecha.slice(0, 7), (porMes.get(x.fecha.slice(0, 7)) ?? 0) + 1);
-  const mismoDia = ocurrencias.every((x) => x.fecha.slice(8, 10) === m.fecha.slice(8, 10));
-  if (porMes.size < 3 || [...porMes.values()].some((n) => n !== 1) || !mismoDia) continue;
-  series.set(m.comercio, m);
+/**
+ * El día típico de un pago que varía y no trae día del detector, como `diaTipico` del celular
+ * (mobile/src/db/dia-del-mes.ts): la mediana de los días de sus cobros si TODOS caen a ±5 días de ella;
+ * si no, `null`. Versión corta: no busca el día a los dos lados del cambio de mes (la demo no tiene
+ * pagos de fin de mes que varíen).
+ */
+function diaTipico(fechas) {
+  if (fechas.length === 0) return null;
+  const dias = fechas.map((f) => Number(f.slice(8, 10))).sort((a, b) => a - b);
+  const k = Math.floor(dias.length / 2);
+  const dia = dias.length % 2 ? dias[k] : Math.round((dias[k - 1] + dias[k]) / 2);
+  return dias.every((d) => Math.abs(d - dia) <= 5) ? dia : null;
 }
-const pagos = [...series.values()].map((m) => ({
-  nombre: m.comercio,
-  fecha: proxima(Number(m.fecha.slice(8, 10))),
-  monto: m.monto,
-}));
+
+// Los pagos que se repiten, con el detector de la app sobre la base SEMBRADA (la misma que siembran
+// el exportador y los pantallazos): `leerSeriesDeLaBase`, y de cada serie lo que «Lo que viene» del
+// celular deja entrar como pago fijo estimado (`estadoEnLaCaja`, mobile/src/db/series.ts): confianza
+// alta, o media si su monto varía; mensual o quincenal; todos sus cobros en cuentas de ahorro. Su
+// monto es `precioQueSeProyecta(serie)` y su día `diaAncla`, como en `leerPagosFijos`.
+const initSqlJs = require(join(APP, 'node_modules', 'sql.js'));
+const SQL = await initSqlJs();
+const sembrada = adaptador(new SQL.Database());
+sembrada.exec('PRAGMA foreign_keys = ON;');
+sembrada.exec(readFileSync(join(APP, 'electron', 'database', 'schema.sql'), 'utf-8'));
+// Lo que el detector lee y `schema.sql` no trae (lo agregan las migraciones del escritorio y el
+// esquema del celular): los comercios canónicos, el uuid de cada fila y la cuarentena de cuentas.
+// Con ellos, la siembra pone cada movimiento en su comercio, como en los aparatos.
+for (const [tabla, columna, tipo] of [
+  ['transactions', 'uuid', 'TEXT'],
+  ['transactions', 'canonical_merchant_id', 'INTEGER'],
+  ['transactions', 'currency', "TEXT DEFAULT 'COP'"],
+  ['accounts', 'pending_confirmation', 'INTEGER DEFAULT 0'],
+]) {
+  const hay = sembrada.prepare(`PRAGMA table_info(${tabla})`).all().some((c) => c.name === columna);
+  if (!hay) sembrada.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`);
+}
+sembrada.exec(
+  'CREATE TABLE IF NOT EXISTS canonical_merchants (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, name TEXT NOT NULL, category_id INTEGER, notes TEXT, created_at TEXT)',
+);
+const demo = require(join(APP, 'packages', 'core', 'dist', 'demo', 'index.js'));
+demo.sembrarBaseDeDemostracion(sembrada, demo.baseDeDemostracion(mes, hoy));
+// Una columna que el detector nombra y `schema.sql` no tiene (de una migración) entra vacía, con su
+// alias resuelto a la tabla; se anota cuál, para que quede a la vista en la salida.
+const TABLA_DEL_ALIAS = { t: 'transactions', a: 'accounts', b: 'budgets', cm: 'canonical_merchants', cat: 'categories', c: 'categories', madre: 'categories' };
+let leidas;
+for (let intento = 0; intento < 20 && !leidas; intento++) {
+  try {
+    leidas = nucleo.leerSeriesDeLaBase(sembrada);
+  } catch (e) {
+    const falta = /no such column: (\w+)\.(\w+)/.exec(String(e?.message ?? e));
+    const tabla = falta && TABLA_DEL_ALIAS[falta[1]];
+    if (!tabla) throw e;
+    console.log(`(la base en memoria no tenía ${tabla}.${falta[2]}: entra vacía)`);
+    sembrada.exec(`ALTER TABLE ${tabla} ADD COLUMN ${falta[2]}`);
+  }
+}
+if (!leidas) throw new Error('el detector de series no pudo leer la base en memoria');
+const { lectura, series } = leidas;
+const datos = lectura.datosDelCobro;
+const pagos = series
+  .filter((x) => x.confianza === 'alta' || (x.confianza === 'media' && x.varia))
+  .filter((x) => x.cadencia === 'mensual' || x.cadencia === 'quincenal')
+  .filter((x) => x.ids.length > 0 && x.ids.every((id) => datos.get(id)?.tipoDeCuenta === 'bank_account'))
+  .map((x) => ({ x, dia: x.diaAncla ?? diaTipico(x.ids.map((id) => datos.get(id)?.fecha).filter(Boolean)) }))
+  // Sin día (cobros dispersos en el mes), el celular lo reparte en el mes: no sale con fecha en la lista.
+  .filter(({ dia }) => dia != null)
+  .map(({ x, dia }) => ({ nombre: x.nombre, fecha: proxima(dia), monto: Math.round(nucleo.precioQueSeProyecta(x)) }));
 // Las tarjetas NO van: «Lo que viene» del celular muestra una tarjeta con el mínimo y la fecha que
 // trae su EXTRACTO (`lo-que-viene-pure.ts`), y la demo no tiene extractos de tarjeta. Inventarlos
 // sería mostrar algo que la app no mostraría con esta base.

@@ -28,7 +28,6 @@
       "inLanguage": "es-CO",
       "url": "https://presu.io/",
       "image": "https://presu.io/presu-og.png",
-      "description": "Presu lee los movimientos de tu correo y de tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Tus datos viven en tu equipo, y la sincronización va cifrada de extremo a extremo.",
       "publisher": {
         "@id": "https://asimetrica.co/#organization"
       }
