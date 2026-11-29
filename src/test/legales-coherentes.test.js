@@ -142,6 +142,69 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
   });
 
   /**
+   * La lectura alojada cambia la frontera de acceso: el Worker puede leer candidatos
+   * bancarios aunque la app esté cerrada. La página pública es el destino que ve Google
+   * durante OAuth, así que debe explicar la automatización, los proveedores y la ruta de
+   * PDF antes de aceptar una credencial real.
+   */
+  it('privacidad explica la ingesta alojada automática y sus tres entradas', () => {
+    const t = plano(privacidad);
+    expect(/Gmail automático alojado/i.test(t), 'falta la divulgación de Gmail alojado').toBe(true);
+    expect(
+      /no tienes que enviar cada correo/i.test(t),
+      'la página no dice que la lectura continúa automáticamente después de autorizar Gmail',
+    ).toBe(true);
+    expect(/Outlook automático alojado/i.test(t), 'falta la divulgación de Outlook alojado').toBe(true);
+    expect(/PDF alojado elegido por ti/i.test(t), 'falta la divulgación del PDF alojado').toBe(true);
+    expect(
+      /todavía no activo en producción/i.test(t),
+      'la página presenta la ingesta alojada como activa en producción antes del rollout',
+    ).toBe(true);
+  });
+
+  /**
+   * Las señales sin contenido financiero son opt-out; las muestras con contenido
+   * siguen necesitando permiso previo, aunque luego se envíen automáticamente.
+   */
+  it('privacidad describe las muestras automáticas como permiso previo y revocable', () => {
+    const t = plano(privacidad);
+    // Desde el 22-oct-2026 la página es la copia de PRIVACY.md (ver
+    // privacidad-es-la-de-la-app.test.js): las mismas propiedades, con las palabras de la app.
+    expect(/señales anónimas vienen encendidas/i.test(t)).toBe(true);
+    expect(/salud de parseo.{0,40}hitos de uso.{0,40}bancos que elegiste/is.test(t)).toBe(true);
+    expect(/puedes apagarlas cuando quieras/i.test(t)).toBe(true);
+    expect(
+      /Lo que lleva contenido de tus extractos está apagado hasta que tú lo actives/i.test(t),
+      'el contenido financiero dejó de requerir permiso previo',
+    ).toBe(true);
+    expect(
+      /Autorizas una vez/i.test(t),
+      'falta explicar que no hay un botón de envío por cada muestra',
+    ).toBe(true);
+    expect(/hasta 90 días/i.test(t), 'falta el límite de retención de muestras').toBe(true);
+    expect(/nunca el PDF/i.test(t), 'falta aclarar que la muestra no incluye el PDF').toBe(true);
+    expect(/puedes retirar una muestra o todas/i.test(t), 'falta el control de revocación').toBe(true);
+    expect(
+      /Muestras[^.]{0,220}activad[ao] por defecto/is.test(t),
+      'la página volvió a declarar las muestras activas por defecto',
+    ).toBe(false);
+  });
+
+  it('privacidad no promete que las finanzas jamás salen del equipo', () => {
+    const t = plano(privacidad);
+    expect(/Tus finanzas nunca salen de tu equipo/i.test(t), 'la promesa absoluta ignora IA e ingesta alojada').toBe(
+      false,
+    );
+    expect(/Solo salen en texto legible para las funciones en la nube que actives/i.test(t)).toBe(true);
+  });
+
+  it('privacidad declara la retención local configurable hasta 365 días', () => {
+    const t = plano(privacidad);
+    expect(/política inicial es de 365 días/i.test(t)).toBe(true);
+    expect(/puede configurarse entre 1 y 365 días/i.test(t)).toBe(true);
+  });
+
+  /**
    * El cuerpo de los correos de banco SÍ viaja enmascarado (`gmail-sync.ts` lo pasa por el
    * scrub antes de armar el prompt), igual que el texto del extracto. No siempre fue así:
    * durante meses viajó crudo mientras las dos copias de la política prometían lo contrario
@@ -179,16 +242,9 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
       /cuerpo del correo se envía sin enmascarar/i.test(t),
       'quedó la frase vieja de que el cuerpo del correo va crudo: el código ya lo enmascara',
     ).toBe(false);
-    // El enmascarado existe en el código pero NO en la versión que la gente tiene
-    // instalada (la publicada es Presu 1.8 / build 1.24.0). Sin esta viñeta, la
-    // página afirma de la app instalada algo que esa app no hace — el mismo
-    // sobre-prometer que este guardia persigue, solo que por desfase de release.
-    // Se puede quitar —esta aserción incluida— cuando el enmascarado ya esté en la
-    // versión publicada; hasta entonces, quitarla es sobre-prometer.
-    expect(
-      /Hasta\s+Presu 1\.8/i.test(t),
-      'desapareció la aclaración de desde qué versión enmascara: la app publicada todavía no lo hace',
-    ).toBe(true);
+    // Aquí se exigía la aclaración «Hasta Presu 1.8 el correo iba sin enmascarar», con la
+    // condición escrita de quitarla cuando el enmascarado estuviera en la versión publicada.
+    // Se quitó el 22-oct-2026: la publicada es la 1.45.0.
   });
 
   /**
@@ -210,7 +266,7 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
    */
   const FECHAS_DECLARADAS = {
     // Al cambiar el fondo de una de estas páginas, subí SU fecha —en la página y acá—.
-    privacidad: '29 de noviembre de 2026',
+    privacidad: '26 de noviembre de 2026',
     terminos: '11 de agosto de 2026',
   };
 

@@ -39,6 +39,8 @@ const TIERS = [
   { min: 7, name: 'Círculo privado' },
   { min: 15, name: 'Masterclass' },
 ];
+const SIGNUPS_PER_IP_DAY = 40; // registros por IP en 24 h (holgado para una oficina/universidad con NAT)
+const REFERRALS_PER_IP_DAY = 3; // referidos que un IP puede acreditar a un mismo código en 24 h
 const CAP = 1000; // cupos máximos antes del lanzamiento; al llegar, se cierran los registros.
 const CAMPAIGN_SUBJECT = 'Presu abrió 🌿 ya ves a dónde se va tu plata';
 const CAMPAIGN_BATCH = 30; // envíos por disparo del cron (bajo el límite de subrequests)
@@ -178,6 +180,7 @@ export default {
 
     if (request.method === 'GET' && path === '/survey') return surveyCheck(request, env, pub, url);
     if (request.method === 'POST' && path === '/survey') return surveySubmit(request, env, cors);
+    if (request.method === 'POST' && path === '/survey/link') return surveyLink(request, env, cors);
     if (request.method === 'GET' && path === '/admin/survey') return adminSurvey(request, env, cors);
     if (path === '/admin/survey-batch') return adminSurveyBatch(request, env, cors);
     if (path === '/admin/survey-one') return adminSurveyOne(request, env, cors);
@@ -191,7 +194,7 @@ export default {
     if (request.method === 'GET' && path === '/admin/contrib') return adminContrib(request, env, cors);
     if (request.method === 'GET' && path === '/admin/contrib/export') return adminContribExport(request, env, cors);
     if (request.method === 'GET' && path === '/admin/contrib/migrate') return adminContribMigrate(request, env, cors);
-    if (request.method === 'GET' && path === '/admin/doc') return adminDoc(request, env, url);
+    if (request.method === 'GET' && path === '/admin/doc') return adminDoc(request, env, url, cors);
 
     if (request.method !== 'POST') return json({ status: 'error', reason: 'method' }, 405, cors);
 
@@ -201,6 +204,9 @@ export default {
 
     const ip = clientIp(request);
     if (!(await rateLimit(env.RL, 'sub:' + ip, 12, 60))) return json({ status: 'error', reason: 'rate' }, 429, cors);
+    // Tope diario por IP: la ventana de 1 min frena ráfagas, pero un bot lento podía
+    // llenar los CAP cupos (o mandar la bienvenida a miles de direcciones ajenas).
+    if (!(await rateLimit(env.RL, 'subd:' + ip, SIGNUPS_PER_IP_DAY, 86400))) return json({ status: 'error', reason: 'rate' }, 429, cors);
 
     const email = String(data.correo || data.email || '').trim().toLowerCase();
     if (!EMAIL_RE.test(email) || isDisposable(email)) return json({ status: 'error', reason: 'email' }, 400, cors);
@@ -233,7 +239,10 @@ export default {
 
     // Acreditar al referidor — solo si es efectivo (registro nuevo válido) y no auto-referido
     const refCode = String(data.ref || '').trim().toUpperCase();
-    if (refCode) {
+    // Un mismo IP solo acredita unos pocos referidos por código al día: sin esto, un
+    // script registraba direcciones inventadas con ?ref= y desbloqueaba los niveles.
+    // El registro entra igual; solo no suma al referidor.
+    if (refCode && (await rateLimit(env.RL, 'refd:' + refCode + ':' + ip, REFERRALS_PER_IP_DAY, 86400))) {
       const credited = await creditReferral(env, refCode, email);
       if (credited) record.referredBy = credited.referrer;
     }
@@ -260,8 +269,9 @@ export default {
       }
     } catch (e) { console.error('subscribe: correo de bienvenida falló', maskEmail(email), e && e.message); /* los correos nunca deben romper el registro */ }
 
-    const resp = { status: 'ok', total, ref: code };
-    if (url.searchParams.has('debug')) resp.mail = mail;
+    const resp = { status: 'ok', total, ref: code, st: await surveyToken(env, email) };
+    // La respuesta cruda de Resend (ids, errores de cuenta) solo para el admin.
+    if (url.searchParams.has('debug') && authed(request, env)) resp.mail = mail;
     return json(resp, 200, cors);
   },
 
@@ -459,7 +469,16 @@ async function adminWaitlist(request, env, cors, url) {
   }
   return json({ total: rows.length, rows }, 200, cors);
 }
-function authed(request, env) { return env.ADMIN_TOKEN && (request.headers.get('X-Admin-Token') || '') === env.ADMIN_TOKEN; }
+// El token admin solo viaja en la cabecera X-Admin-Token (nunca en la URL: quedaría en
+// historial, logs y Referer) y se compara en tiempo constante (=== corta en el primer
+// carácter distinto y filtra el prefijo correcto por tiempo de respuesta).
+export function safeEqual(a, b) {
+  a = String(a == null ? '' : a); b = String(b == null ? '' : b);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a.charCodeAt(i) || 0) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function authed(request, env) { return !!env.ADMIN_TOKEN && safeEqual(request.headers.get('X-Admin-Token') || '', env.ADMIN_TOKEN); }
 
 // POST /admin/backup — dispara el respaldo a R2 bajo demanda (mismo que el cron). Token.
 async function adminBackup(request, env, cors) {
@@ -617,6 +636,10 @@ async function trackRedirect(request, env, url) {
   const path = REDIRECT_DEST[to] || '/';
   let dest = SITE + path;
   if (e) dest += (path.indexOf('?') > -1 ? '&' : '?') + 'e=' + encodeURIComponent(e) + (to === 'encuesta' ? '&nuevo=1' : '');
+  // La firma de la encuesta viaja en el link del correo y solo se reenvía si es válida para ESE correo.
+  // (Antes /r añadía el code del pionero para cualquier correo: quien pidiera /r?e=<otro> obtenía su code.)
+  const t = url.searchParams.get('t') || '';
+  if (e && to === 'encuesta' && t && (await surveyTokenOk(env, e, t))) dest += '&t=' + encodeURIComponent(t);
   try {
     // Rate-limit el TRACKING (no la redirección): si un bot spamea /r, deja de
     // escribir clicks/contadores pero el usuario siempre es redirigido.
@@ -630,10 +653,6 @@ async function trackRedirect(request, env, url) {
         let r = {}; try { r = JSON.parse(raw); } catch (err) {}
         r.clickedAt = ts; r.clickDevice = device; r.clickTo = to; r.clickCount = (r.clickCount || 0) + 1;
         await env.WAITLIST.put('email:' + e, JSON.stringify(r));
-        // Pasa el código del pionero a la encuesta para que precargue SUS respuestas
-        // sin exponer PII a quien solo conozca el correo (el code no viaja en el HTML
-        // del correo; se añade aquí, server-side, tras validar que el registro existe).
-        if (to === 'encuesta' && r.ref) dest += '&code=' + encodeURIComponent(r.ref);
       }
     }
   } catch (err) { /* el tracking nunca debe romper la redirección */ }
@@ -765,31 +784,64 @@ async function esPioneroCheck(request, env, pub, url) {
   return json({ pionero: cohortOf(rec) === 'pionero' }, 200, pub);
 }
 
-// GET /survey?e=correo → ¿está en la lista?, ¿ya respondió?, nombre + answers previos (para precargar/reanudar)
+// POST /survey/link {email} → manda el enlace firmado al correo, si está en la lista.
+// Responde igual exista o no (no revela quién está inscrito); 1 correo cada 15 min por dirección.
+async function surveyLink(request, env, cors) {
+  if (!(await rateLimit(env.RL, 'svlink:' + clientIp(request), 10, 600))) return json({ status: 'error', reason: 'rate' }, 429, cors);
+  let body; try { body = await request.json(); } catch (e) { return json({ status: 'error', reason: 'json' }, 400, cors); }
+  if (body.botcheck) return json({ status: 'sent' }, 200, cors); // honeypot
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return json({ status: 'error', reason: 'email' }, 400, cors);
+  const raw = await env.WAITLIST.get('email:' + email);
+  if (raw && env.RESEND_API_KEY && !(await env.WAITLIST.get('survey_link:' + email))) {
+    await env.WAITLIST.put('survey_link:' + email, '1', { expirationTtl: 900 });
+    let rec = {}; try { rec = JSON.parse(raw); } catch (e) {}
+    rec.email = email; rec.st = await surveyToken(env, email);
+    await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: 'Tu enlace a la encuesta de Presu', html: surveyLinkHtml(rec), campaign: 'encuesta-enlace' });
+  }
+  return json({ status: 'sent' }, 200, cors);
+}
+
+// Firma del enlace de la encuesta: HMAC del correo con una llave derivada de ADMIN_TOKEN (etiqueta propia).
+// Sin ADMIN_TOKEN no hay firma válida: la encuesta falla cerrada en vez de quedar abierta.
+export async function surveyToken(env, email) {
+  if (!env.ADMIN_TOKEN) return '';
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(env.ADMIN_TOKEN), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode('survey:v1:' + email)));
+  return btoa(String.fromCharCode(...sig.slice(0, 16))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function surveyTokenOk(env, email, t) {
+  const want = await surveyToken(env, email);
+  const got = String(t || '');
+  if (!want || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
+// GET /survey?e=correo&t=firma → ¿ya respondió?, nombre + answers previos (para precargar/reanudar).
+// Sin firma válida no dice nada (ni si el correo está en la lista): la página pide el enlace por correo.
 async function surveyCheck(request, env, pub, url) {
   const email = String(url.searchParams.get('e') || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return json({ found: false }, 200, pub);
+  if (!(await surveyTokenOk(env, email, url.searchParams.get('t')))) return json({ found: false, link: true }, 200, pub);
   const raw = await env.WAITLIST.get('email:' + email);
   if (!raw) return json({ found: false }, 200, pub);
   let rec = {}; try { rec = JSON.parse(raw); } catch (e) {}
   let sv = {}; const svRaw = await env.WAITLIST.get('survey:' + email);
   if (svRaw) { try { sv = JSON.parse(svRaw); } catch (e) {} }
-  const base = { found: true, answered: !!svRaw, completed: !!sv.completed };
-  // PII (nombre, celular, respuestas previas) SOLO si el código del pionero
-  // coincide con su registro. Sin esto, cualquiera cosechaba teléfono + perfil
-  // financiero con solo el correo. El link personalizado del correo trae el code.
-  const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
-  if (!code || !rec.ref || code !== rec.ref) return json(base, 200, pub);
-  return json({ ...base, nombre: rec.nombre || '', celular: rec.celular || '', answers: sv.answers || {} }, 200, pub);
+  return json({ found: true, answered: !!svRaw, completed: !!sv.completed, nombre: rec.nombre || '', celular: rec.celular || '', answers: sv.answers || {} }, 200, pub);
 }
 
-// POST /survey {email, answers, complete?} → guarda de forma INCREMENTAL (merge), solo si el correo ya está en la waitlist.
+// POST /survey {email, t, answers, complete?} → guarda de forma INCREMENTAL (merge), solo con la firma del correo.
 // Cada envío parcial fusiona sus campos con lo ya guardado, así no se pierde nada si abandonan a la mitad.
 async function surveySubmit(request, env, cors) {
   let body; try { body = await request.json(); } catch (e) { return json({ status: 'error', reason: 'json' }, 400, cors); }
   if (body.botcheck) return json({ status: 'ok' }, 200, cors); // honeypot
   const email = String(body.email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return json({ status: 'error', reason: 'email' }, 400, cors);
+  if (!(await surveyTokenOk(env, email, body.t))) return json({ status: 'error', reason: 'link' }, 403, cors);
   if (!(await env.WAITLIST.get('email:' + email))) return json({ status: 'error', reason: 'not_in_list' }, 403, cors);
   const ans = body.answers || {};
   const clean = {};
@@ -846,7 +898,7 @@ async function runSurveyBatch(env, limit) {
     let rec = {}; try { rec = JSON.parse((await env.WAITLIST.get('email:' + email)) || '{}'); } catch (e) {}
     rec.email = email;
     if (!env.RESEND_API_KEY) { errors++; continue; }
-    const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: SURVEY_SUBJECT, html: surveyEmailHtml(rec), campaign: 'encuesta' });
+    const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: SURVEY_SUBJECT, html: surveyEmailHtml(Object.assign(rec, { st: await surveyToken(env, email) })), campaign: 'encuesta' });
     if (res.ok) { await env.WAITLIST.put('survey_sent:' + email, String(Date.now())); sent++; } else errors++;
   }
   return { sent, skipped, errors, scanned: list.keys.length };
@@ -866,7 +918,7 @@ async function runFollowupBatch(env, limit) {
     rec.email = email;
     if (cohortOf(rec) !== 'pionero') { await env.WAITLIST.put('followup_sent:' + email, 'skip'); skipped++; continue; } // Nueva Ola: excluida
     if (!env.RESEND_API_KEY) { errors++; continue; }
-    const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: FOLLOWUP_SUBJECT, html: followupHtml(rec), campaign: 'followup' });
+    const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: FOLLOWUP_SUBJECT, html: followupHtml(Object.assign(rec, { st: await surveyToken(env, email) })), campaign: 'followup' });
     if (res.ok) { await env.WAITLIST.put('followup_sent:' + email, String(Date.now())); sent++; } else errors++;
   }
   return { sent, skipped, errors, scanned: list.keys.length };
@@ -887,7 +939,7 @@ async function adminSurveyOne(request, env, cors) {
   let rec = {}; const raw = await env.WAITLIST.get('email:' + email);
   if (raw) { try { rec = JSON.parse(raw); } catch (e) {} }
   rec.email = email;
-  const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: SURVEY_SUBJECT, html: surveyEmailHtml(rec), campaign: 'encuesta' });
+  const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: SURVEY_SUBJECT, html: surveyEmailHtml(Object.assign(rec, { st: await surveyToken(env, email) })), campaign: 'encuesta' });
   if (res.ok) { await env.WAITLIST.put('survey_sent:' + email, String(Date.now())); return json({ status: 'sent', id: res.id }, 200, cors); }
   return json({ status: 'error', detail: res }, 502, cors);
 }
@@ -909,7 +961,7 @@ async function adminFollowupOne(request, env, cors) {
   let rec = {}; const raw = await env.WAITLIST.get('email:' + email);
   if (raw) { try { rec = JSON.parse(raw); } catch (e) {} }
   rec.email = email;
-  const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: FOLLOWUP_SUBJECT, html: followupHtml(rec), campaign: 'followup' });
+  const res = await sendResend(env, { to: email, reply_to: env.NOTIFY_EMAIL || undefined, subject: FOLLOWUP_SUBJECT, html: followupHtml(Object.assign(rec, { st: await surveyToken(env, email) })), campaign: 'followup' });
   if (res.ok) { await env.WAITLIST.put('followup_sent:' + email, String(Date.now())); return json({ status: 'sent', id: res.id }, 200, cors); }
   return json({ status: 'error', detail: res }, 502, cors);
 }
@@ -917,6 +969,15 @@ async function adminFollowupOne(request, env, cors) {
 // ── Aportes de documentos anonimizados (página /aporta) ──────
 const CONTRIB_GOAL = 500;
 const CONTRIB_MAXBYTES = 6 * 1024 * 1024; // 6MB por imagen (llegan ya comprimidas del cliente)
+const CONTRIB_MAXFILES = 12; // páginas por aporte
+const CONTRIB_PER_IP_DAY = 30; // aportes por IP en 24 h
+// Tipo real por magic bytes. null = no es una imagen aceptada.
+export function sniffImage(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength));
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return 'image/png';
+  return null;
+}
 async function contribBumpWall(env, key, name, count) {
   let lb = []; try { lb = JSON.parse((await env.WAITLIST.get('contrib_wall')) || '[]'); } catch (e) {}
   const i = lb.findIndex(function (x) { return x.key === key; });
@@ -932,6 +993,7 @@ async function contribSubmit(request, env, cors) {
   if (form.get('botcheck')) return json({ status: 'ok' }, 200, cors); // honeypot
   const ip = clientIp(request);
   if (!(await rateLimit(env.RL, 'contrib:' + ip, 8, 60))) return json({ status: 'error', reason: 'rate' }, 429, cors);
+  if (!(await rateLimit(env.RL, 'contribd:' + ip, CONTRIB_PER_IP_DAY, 86400))) return json({ status: 'error', reason: 'rate' }, 429, cors);
   if (!(await verifyTurnstile(env, form.get('turnstile'), ip))) return json({ status: 'error', reason: 'captcha' }, 403, cors);
   const pais = (String(form.get('pais') || '').trim().slice(0, 4)) || 'XX';
   const banco = String(form.get('banco') || '').trim().slice(0, 60);
@@ -939,7 +1001,7 @@ async function contribSubmit(request, env, cors) {
   const tipo = String(form.get('tipo') || '').trim().slice(0, 20);
   const productoRaw = String(form.get('producto') || '').trim().toLowerCase();
   const producto = (productoRaw === 'cuenta' || productoRaw === 'tarjeta') ? productoRaw : '';
-  const nombre = String(form.get('nombre') || '').trim().slice(0, 80);
+  const nombre = String(form.get('nombre') || '').replace(/[<>]/g, '').trim().slice(0, 80);
   const ref = String(form.get('ref') || '').trim().slice(0, 80);
   const sid = String(form.get('sid') || '').trim().slice(0, 48) || crypto.randomUUID(); // agrupa páginas del mismo extracto
   if (!banco || !tipo) return json({ status: 'error', reason: 'fields' }, 400, cors);
@@ -950,16 +1012,26 @@ async function contribSubmit(request, env, cors) {
     if (m && v && typeof v === 'object' && v.size) docs.push({ idx: parseInt(m[1], 10), file: v });
   }
   docs.sort(function (a, b) { return a.idx - b.idx; });
-  if (docs.length > 12) docs.length = 12; // tope de páginas por aporte (anti-abuso de R2)
   if (!docs.length) return json({ status: 'error', reason: 'no_files' }, 400, cors);
+  // Tope de páginas por aporte (anti-abuso de R2): se rechaza en vez de truncar en silencio.
+  if (docs.length > CONTRIB_MAXFILES) return json({ status: 'error', reason: 'too_many' }, 413, cors);
+  // Validar TODO antes de escribir nada: tamaño y tipo real por magic bytes (el
+  // Content-Type del multipart lo pone el cliente). Solo imágenes ya aplanadas:
+  // la página exporta JPEG; PNG se acepta por si un navegador no exporta JPEG.
+  // PDF no: el original nunca debe salir del equipo.
+  for (const d of docs) {
+    if (d.file.size > CONTRIB_MAXBYTES) return json({ status: 'error', reason: 'too_big' }, 413, cors);
+    d.buf = await d.file.arrayBuffer();
+    d.type = sniffImage(d.buf);
+    if (!d.type) return json({ status: 'error', reason: 'file_type' }, 415, cors);
+  }
   const ids = [];
   for (const d of docs) {
     const f = d.file;
-    if (f.size > CONTRIB_MAXBYTES) return json({ status: 'error', reason: 'too_big' }, 413, cors);
     const id = crypto.randomUUID();
     const base = 'doc/' + pais + '/' + slug(banco) + '/' + id;
-    const key = base + '.jpg';
-    await env.DOCS.put(key, await f.arrayBuffer(), { httpMetadata: { contentType: 'image/jpeg' } });
+    const key = base + (d.type === 'image/png' ? '.png' : '.jpg');
+    await env.DOCS.put(key, d.buf, { httpMetadata: { contentType: d.type } });
     // Tokens con posición (x,y,w,h) anónimos → JSON estructurado para el parser. Sin PDF, sin PII.
     let parsed = null; try { parsed = JSON.parse(String(form.get('tokens' + d.idx) || 'null')); } catch (e) {}
     let jsonKey = null, txtKey = null, tokenCount = 0, source = '';
@@ -972,7 +1044,7 @@ async function contribSubmit(request, env, cors) {
       const flat = parsed.tokens.map(function (t) { return t.t; }).join(' ').slice(0, 80000);
       if (flat) { txtKey = base + '.txt'; await env.DOCS.put(txtKey, flat, { httpMetadata: { contentType: 'text/plain; charset=utf-8' } }); }
     }
-    await env.WAITLIST.put('contrib:' + id, JSON.stringify({ id, submissionId: sid, page: d.idx, source, key, jsonKey, txtKey, tokenCount, pais, banco, producto, tipo, moneda, size: f.size, ts: Date.now() }));
+    await env.WAITLIST.put('contrib:' + id, JSON.stringify({ id, submissionId: sid, page: d.idx, source, key, jsonKey, txtKey, tokenCount, pais, banco, producto, tipo, moneda, size: f.size, contentType: d.type, ts: Date.now() }));
     ids.push(id);
   }
   const total = parseInt((await env.WAITLIST.get('meta:contribs')) || '0', 10) + ids.length;
@@ -990,20 +1062,27 @@ async function contribSubmit(request, env, cors) {
     const st = parseInt((await env.WAITLIST.get('meta:submissions')) || '0', 10) + 1;
     await env.WAITLIST.put('meta:submissions', String(st));
   }
-  // Crédito opcional al colaborador: por correo o por código de Fundador
+  // Crédito opcional al colaborador: por correo o por código de Fundador.
+  // Nadie verifica que quien sube sea dueño de ese correo, así que el crédito a una
+  // identidad solo va a alguien YA inscrito y el muro muestra el nombre de SU
+  // registro (o su correo enmascarado), nunca el nombre libre del formulario: antes
+  // cualquiera ponía cualquier nombre sobre el correo de otra persona. Un correo que
+  // no está en la lista no se acredita: el aporte cuenta como anónimo con el nombre.
   let contributor = null;
   let email = EMAIL_RE.test(ref) ? ref.toLowerCase() : null;
   if (!email && /^[A-Z0-9]{5,9}$/.test(ref.toUpperCase())) email = await env.WAITLIST.get('code:' + ref.toUpperCase());
-  if (email) {
+  const contribRec = email ? await env.WAITLIST.get('email:' + email) : null;
+  if (email && contribRec) {
+    let crec = {}; try { crec = JSON.parse(contribRec); } catch (e) {}
     const n = parseInt((await env.WAITLIST.get('contrib_by:' + email)) || '0', 10) + ids.length;
     await env.WAITLIST.put('contrib_by:' + email, String(n));
-    await contribBumpWall(env, email, nombre || maskEmail(email), n);
+    await contribBumpWall(env, email, displayName(crec, email), n);
     contributor = { n };
   } else if (nombre) {
     await contribBumpWall(env, 'anon:' + slug(nombre), nombre, ids.length);
   }
   if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
-    try { await sendResend(env, { to: env.NOTIFY_EMAIL, subject: '📄 Nuevo aporte de documento (' + banco + ')', html: '<p>' + ids.length + ' documento(s) · <b>' + esc(banco) + '</b> · ' + esc(pais) + ' · ' + esc(tipo) + (email ? (' · por ' + esc(email)) : '') + '</p>' }); } catch (e) {}
+    try { await sendResend(env, { to: env.NOTIFY_EMAIL, subject: '📄 Nuevo aporte de documento (' + banco + ')', html: '<p>' + ids.length + ' documento(s) · <b>' + esc(banco) + '</b> · ' + esc(pais) + ' · ' + esc(tipo) + (email ? (' · por ' + esc(email) + (contribRec ? '' : ' (no inscrito, sin crédito)')) : '') + '</p>' }); } catch (e) {}
   }
   return json({ status: 'ok', n: ids.length, progress: { total, goal: CONTRIB_GOAL }, contributor }, 200, cors);
 }
@@ -1149,25 +1228,25 @@ async function adminContribMigrate(request, env, cors) {
   }, 200, cors);
 }
 
-// GET /admin/doc?id=&t= — sirve la imagen redactada desde R2 (para la galería admin).
-// Token por query (?t=) porque <img> no puede mandar headers.
-async function adminDoc(request, env, url) {
-  const t = url.searchParams.get('t') || '';
-  if (!env.ADMIN_TOKEN || t !== env.ADMIN_TOKEN) return new Response('unauthorized', { status: 401 });
+// GET /admin/doc?id= — sirve la imagen redactada desde R2 (para la galería admin).
+// Token SOLO por cabecera (admin.astro la pide con fetch y la muestra como blob:);
+// CORS con el origen permitido, no '*'.
+async function adminDoc(request, env, url, cors) {
+  const h = { ...cors, 'Cache-Control': 'no-store' };
+  if (!authed(request, env)) return new Response('unauthorized', { status: 401, headers: h });
   const id = (url.searchParams.get('id') || '').replace(/[^a-z0-9-]/gi, '');
   const raw = id && await env.WAITLIST.get('contrib:' + id);
-  if (!raw) return new Response('not found', { status: 404 });
+  if (!raw) return new Response('not found', { status: 404, headers: h });
   let rec = {}; try { rec = JSON.parse(raw); } catch (e) {}
   if ((url.searchParams.get('kind') || '') === 'json') { // tokens (para la capa de texto del PDF buscable)
     const o = rec.jsonKey && await env.DOCS.get(rec.jsonKey);
-    return new Response(o ? o.body : '{}', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+    return new Response(o ? o.body : '{}', { status: 200, headers: { ...h, 'Content-Type': 'application/json; charset=utf-8' } });
   }
   const obj = rec.key && await env.DOCS.get(rec.key);
-  if (!obj) return new Response('not found', { status: 404 });
-  return new Response(obj.body, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+  if (!obj) return new Response('not found', { status: 404, headers: h });
+  const ct = rec.contentType === 'image/png' ? 'image/png' : 'image/jpeg';
+  return new Response(obj.body, { status: 200, headers: { ...h, 'Content-Type': ct, 'X-Content-Type-Options': 'nosniff' } });
 }
-
-// ── Resend ───────────────────────────────────────────────────
 async function sendResend(env, { to, subject, html, reply_to, campaign }) {
   try {
     const body = { from: FROM, to: [to], subject, html };
@@ -1284,9 +1363,24 @@ function tierEmailHtml(t, rec, env) {
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{color-scheme:dark}</style></head><body style="margin:0;background:#08080A;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#F4F4F3">' + EMAIL_HEADER + '<div style="max-width:520px;margin:0 auto;padding:20px 28px 36px"><p style="font-size:18px;margin:0 0 16px">' + hola + '</p>' + body + '<p style="font-size:13px;color:#8A8A90;margin:18px 0 0">Tu plata, clara.</p></div></body></html>';
 }
 
+function surveyLinkHtml(r) {
+  const hola = r.nombre ? 'Hola, ' + esc(r.nombre) + ' 👋' : 'Hola 👋';
+  const survey = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=encuesta&c=enlace&t=' + (r.st || '');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{color-scheme:dark}</style></head><body style="margin:0;background:#08080A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#F4F4F3">
+  ${EMAIL_HEADER}
+  <div style="max-width:540px;margin:0 auto;padding:20px 24px 32px">
+    <p style="font-size:16px;color:#A1A1A6;margin:0 0 14px">${hola}</p>
+    <p style="font-size:16px;line-height:1.55;color:#D4D4D6;margin:0 0 22px">Aquí está tu enlace personal a la encuesta de Presu. Con él retomas donde quedaste.</p>
+    <div style="text-align:center;margin:0 0 24px">
+      <a href="${survey}" style="display:inline-block;background:#34D399;color:#08231A;font-weight:800;font-size:17px;text-decoration:none;padding:16px 30px;border-radius:14px">Abrir la encuesta →</a>
+    </div>
+    <p style="font-size:12px;line-height:1.6;color:#6B6B72;margin:0;text-align:center">Si no lo pediste, ignora este correo.</p>
+  </div></body></html>`;
+}
+
 function surveyEmailHtml(r) {
   const hola = r.nombre ? 'Hola, ' + esc(r.nombre) + ' 👋' : 'Hola 👋';
-  const survey = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=encuesta&c=encuesta';
+  const survey = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=encuesta&c=encuesta&t=' + (r.st || '');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{color-scheme:dark}</style></head><body style="margin:0;background:#08080A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#F4F4F3">
   ${EMAIL_HEADER}
   <div style="max-width:540px;margin:0 auto;padding:20px 24px 32px">
@@ -1305,7 +1399,7 @@ function surveyEmailHtml(r) {
 function followupHtml(r) {
   const hola = r.nombre ? 'Hola, ' + esc(r.nombre) + ' 👋' : 'Hola 👋';
   const dl = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=descargar&c=followup';
-  const survey = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=encuesta&c=followup';
+  const survey = SITE + '/r?e=' + encodeURIComponent(r.email || '') + '&to=encuesta&c=followup&t=' + (r.st || '');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>
   :root{color-scheme:dark;supported-color-schemes:dark}
   /* Gmail invierte y marca con data-ogsc (texto) / data-ogsb (fondo): los forzamos de vuelta al oscuro de marca */
