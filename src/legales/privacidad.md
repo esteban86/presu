@@ -1,6 +1,6 @@
 # Política de privacidad — Presu
 
-_Última actualización: 26 de noviembre de 2026._
+_Última actualización: 29 de noviembre de 2026._
 
 Presu es una aplicación de escritorio de finanzas personales que funciona **principalmente
 en tu equipo**. Tus **datos financieros** —cuentas, transacciones, extractos, presupuestos,
@@ -492,12 +492,13 @@ las notificaciones de tu banco que el celular no entiende por sí solo (ver abaj
 
 ## Revisión de remitentes nuevos con IA (TypeSafe)
 
-**Todavía no está disponible: ninguna versión de Presu hace esta revisión ni envía nada a TypeSafe.** Lo que
-sigue describe cómo va a funcionar cuando la activemos; antes de hacerlo actualizamos esta sección.
+**Esta revisión está activa desde la próxima versión del escritorio y del celular**: con esa versión, Presu empieza
+a enviar a TypeSafe lo que describe esta sección. Las versiones anteriores no hacen esta revisión ni envían nada a
+TypeSafe.
 
 Cuando Presu encuentra en tu correo un **remitente nuevo** que parece de tu banco, necesita saber si
 te manda movimientos (avisos o extractos) o solo publicidad y trámites. Para eso, **por cada remitente
-nuevo**, el celular y el escritorio le van a pedir un veredicto a un servicio de IA. Esta revisión **va a venir
+nuevo**, el celular y el escritorio le piden un veredicto a un servicio de IA. Esta revisión **viene
 encendida** y la apagas en el escritorio en **Ajustes » Correo y extractos » «Revisar remitentes nuevos con IA»**
 y en el celular en **Más » Correo y extractos » «Revisar remitentes nuevos con IA»**; no depende de que Presu IA
 esté activa.
@@ -515,9 +516,21 @@ esté activa.
   taparse.
 - **Quién lo procesa**: el Worker de Presu reenvía ese texto a **TypeSafe** (su modelo Jev,
   `jev-1.14.0`), que lo clasifica en avisos, extractos, publicidad o trámites y devuelve solo el
-  veredicto. TypeSafe declara que **no entrena** con datos de sus clientes (docs.typesafe.ai/models).
-  **Está por verificar**: cuánto tiempo conserva TypeSafe lo que recibe en una cuenta estándar y en
-  qué región lo procesa; lo verificamos antes de activar la revisión y lo escribimos aquí.
+  veredicto. Lo que dicen sus páginas oficiales (leídas el 2026-11-29):
+  - **Dónde**: TypeSafe opera en **Estados Unidos**. Entre sus subencargados están AWS (guarda los datos de
+    las solicitudes en curso), Modal, Nebius y CoreWeave (procesan el texto sin guardarlo), Cloudflare,
+    Microsoft Azure y Google Cloud. No dicen nada específico sobre Colombia; tienen un acuerdo de
+    tratamiento de datos con cláusulas contractuales tipo de la UE y un informe SOC 2 Tipo II.
+  - **Entrenamiento**: no entrenan ni ajustan modelos con lo que les enviamos.
+  - **Telemetría, sin límite**: su contrato les permite sacar de lo que enviamos una «Telemetría» (registros
+    técnicos, resúmenes hash, estadísticas, clasificaciones, métricas y aprendizajes) y usarla sin restricción
+    y por tiempo indefinido.
+  - **Cuánto lo conservan**: no publican un plazo de retención para lo que enviamos y dicen que pueden
+    borrarlo en cualquier momento. La opción de **cero retención de datos** existe solo para clientes
+    empresariales y **la cuenta de Presu no la tiene hoy**.
+- Fuentes: <https://trust.typesafe.ai/subprocessors>, <https://trust.typesafe.ai/>,
+  <https://typesafe.ai/legal/privacy-policy>, <https://typesafe.ai/legal/mca> (§4.1 y 4.3) y
+  <https://typesafe.ai/legal/data-processing>.
 - **Qué guardamos**: **Presu no guarda nada de ese texto**: ni en su base de datos, ni en caché, ni en
   registros; se usa para responder y se descarta. En tu equipo solo queda el veredicto, junto al
   remitente. Si el remitente se reporta a Presu para mejorar el catálogo, ese reporte lleva solo la
