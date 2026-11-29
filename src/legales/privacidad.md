@@ -1,6 +1,6 @@
 # Política de privacidad — Presu
 
-_Última actualización: 26 de noviembre de 2026._
+_Última actualización: 29 de noviembre de 2026._
 
 Presu es una aplicación de escritorio de finanzas personales que funciona **principalmente
 en tu equipo**. Tus **datos financieros** —cuentas, transacciones, extractos, presupuestos,
@@ -515,9 +515,21 @@ esté activa.
   taparse.
 - **Quién lo procesa**: el Worker de Presu reenvía ese texto a **TypeSafe** (su modelo Jev,
   `jev-1.14.0`), que lo clasifica en avisos, extractos, publicidad o trámites y devuelve solo el
-  veredicto. TypeSafe declara que **no entrena** con datos de sus clientes (docs.typesafe.ai/models).
-  **Está por verificar**: cuánto tiempo conserva TypeSafe lo que recibe en una cuenta estándar y en
-  qué región lo procesa; lo verificamos antes de activar la revisión y lo escribimos aquí.
+  veredicto. Lo que dicen sus páginas oficiales (leídas el 2026-11-29):
+  - **Dónde**: TypeSafe opera en **Estados Unidos**. Entre sus subencargados están AWS (guarda los datos de
+    las solicitudes en curso), Modal, Nebius y CoreWeave (procesan el texto sin guardarlo), Cloudflare,
+    Microsoft Azure y Google Cloud. No dicen nada específico sobre Colombia; tienen un acuerdo de
+    tratamiento de datos con cláusulas contractuales tipo de la UE y un informe SOC 2 Tipo II.
+  - **Entrenamiento**: no entrenan ni ajustan modelos con lo que les enviamos.
+  - **Telemetría, sin límite**: su contrato les permite sacar de lo que enviamos una «Telemetría» (registros
+    técnicos, resúmenes hash, estadísticas, clasificaciones, métricas y aprendizajes) y usarla sin restricción
+    y por tiempo indefinido.
+  - **Cuánto lo conservan**: no publican un plazo de retención para lo que enviamos y dicen que pueden
+    borrarlo en cualquier momento. La opción de **cero retención de datos** existe solo para clientes
+    empresariales y **la cuenta de Presu no la tiene hoy**.
+- Fuentes: <https://trust.typesafe.ai/subprocessors>, <https://trust.typesafe.ai/>,
+  <https://typesafe.ai/legal/privacy-policy>, <https://typesafe.ai/legal/mca> (§4.1 y 4.3) y
+  <https://typesafe.ai/legal/data-processing>.
 - **Qué guardamos**: **Presu no guarda nada de ese texto**: ni en su base de datos, ni en caché, ni en
   registros; se usa para responder y se descarta. En tu equipo solo queda el veredicto, junto al
   remitente. Si el remitente se reporta a Presu para mejorar el catálogo, ese reporte lleva solo la
