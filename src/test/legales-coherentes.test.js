@@ -266,7 +266,7 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
    */
   const FECHAS_DECLARADAS = {
     // Al cambiar el fondo de una de estas páginas, subí SU fecha —en la página y acá—.
-    privacidad: '26 de noviembre de 2026',
+    privacidad: '29 de noviembre de 2026',
     terminos: '11 de agosto de 2026',
   };
 
