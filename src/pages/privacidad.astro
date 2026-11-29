@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
     <div class="legal-wrap">
       <p class="eyebrow">Legal</p>
       <h1>Política de privacidad</h1>
-      <p class="updated">Última actualización: 22 de agosto de 2026</p>
+      <p class="updated">Última actualización: 29 de noviembre de 2026</p>
 
       <p class="lede">Presu es una aplicación de escritorio de finanzas personales que funciona <strong>principalmente en tu equipo</strong>. Tus <strong>datos financieros</strong> —cuentas, transacciones, extractos, presupuestos, categorías— <strong>viven en tus dispositivos</strong> y no se envían a Presu ni a terceros en texto legible. Si activas la sincronización entre dispositivos, viajan <strong>cifrados de extremo a extremo</strong> por un servidor que no puede leerlos (detalle abajo).</p>
       <p>Algunas funciones opcionales o del plan Pro usan servicios en la nube operados por Presu / <strong>Asimétrica</strong> (Presu IA, licencias y pagos). En esos casos viaja únicamente el dato mínimo que se describe abajo —nunca tu base de datos completa—. Esos envíos van con cédula y números de cuenta <strong>enmascarados</strong>, con <strong>una excepción que nombramos</strong> en «Presu IA»: las imágenes que tú eliges (una imagen no se puede enmascarar a ciegas).</p>
@@ -56,6 +56,16 @@ import Base from '../layouts/Base.astro';
         <li>Para controlar costos y abuso llevamos <strong>contadores por dispositivo</strong> identificados por un <strong>id aleatorio</strong> (no por tu nombre ni tu correo). De esos contadores derivamos <strong>totales agregados</strong> —cuántos equipos usaron la IA en el mes y cuántos llegaron al límite— para saber si los límites de cada plan están bien puestos. Esos totales son números sueltos: no llevan id de dispositivo ni ningún dato tuyo.</li>
         <li>También puedes usar <strong>tu propia API key</strong> (OpenAI/OpenRouter), en cuyo caso aplica la política de privacidad del proveedor que elijas.</li>
         <li>El procesamiento se realiza a través de proveedores de IA; solo reciben lo descrito arriba.</li>
+      </ul>
+
+      <h2>Revisión de remitentes nuevos con IA</h2>
+      <p><strong>Todavía no está activa</strong> en ninguna versión publicada; la describimos antes de encenderla. Cuando Presu encuentra que tu banco te escribe desde una dirección nueva, te pregunta si quieres que la lea. Para que esa pregunta acierte —y no te ofrezca publicidad o encuestas como si fueran movimientos— Presu revisa ese remitente con <strong>TypeSafe</strong>, un servicio de IA que solo clasifica: responde si manda avisos de movimientos, extractos, publicidad o trámites.</p>
+      <ul>
+        <li><strong>Qué se envía:</strong> la dirección del remitente, el banco, el nombre con el que firma el correo, los <strong>asuntos de hasta 5 correos</strong> suyos y el <strong>comienzo de hasta 2</strong> (300 caracteres). Antes de salir de tu equipo se tapan tu nombre y los de otras personas, correos, cédulas y números de documento, números de cuenta o tarjeta, teléfonos, llaves y códigos. Los montos y los comercios se conservan: son lo que distingue un aviso de una oferta.</li>
+        <li><strong>Qué no se envía:</strong> el resto del correo, tus movimientos, tu correo electrónico ni tu nombre.</li>
+        <li><strong>Qué guardamos:</strong> en nuestro backend, nada de ese texto. Solo el resultado (avisos, extractos, publicidad o trámites) junto al reporte del remitente, identificado por el <strong>id aleatorio de dispositivo</strong>.</li>
+        <li><strong>Qué hace TypeSafe:</strong> procesa en <strong>Estados Unidos</strong> y dice no entrenar modelos con lo que le enviamos. Sus términos le permiten conservar «telemetría» derivada (registros técnicos, estadísticas y clasificaciones) y no publican un plazo de conservación del contenido.</li>
+        <li><strong>Cómo apagarla:</strong> en el escritorio, <strong>Ajustes » Correo y extractos » «Revisar remitentes nuevos con IA»</strong>; en el celular, <strong>Más » Correo y extractos</strong>. Apagada, la pregunta funciona solo con reglas fijas y no sale nada a TypeSafe. Lo que Presu haya ocultado sigue en «Remitentes que no se leen», desde donde puedes leerlo cuando quieras.</li>
       </ul>
 
       <h2>Registro de la Beta de Pioneros</h2>
