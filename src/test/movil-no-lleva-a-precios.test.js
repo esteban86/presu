@@ -18,9 +18,9 @@
  * total del mes de la base de demostración, no precios. Las palabras de plata (`PLATA`, «plan»)
  * se buscan en TODO el texto, también dentro de esos paneles.
  *
- * Nota para el fundador (revisión final, #39): la captura real de «Lo que viene» del iPhone
- * (`public/capturas/celular-lo-que-viene.webp`) dice «pago» («Tus pagos fijos», «Cada pago dice de
- * dónde salió el dato»). Ahí «pago» son las cuentas de la persona (arriendo, servicios), no algo que
+ * Nota para el fundador (revisión final, #39): la captura real de «Lo que viene» del iPhone, que
+ * va compuesta en la escena `public/capturas/escenas/galeria-1-escritorio-frente.webp`, dice «pago»
+ * («Tus pagos fijos», «Cada pago dice de dónde salió el dato»). Ahí «pago» son las cuentas de la persona (arriendo, servicios), no algo que
  * Presu cobra, y es la pantalla tal cual: se acepta sin recortarla. Esta prueba lee el TEXTO de la
  * página, no lo que hay dentro de las imágenes; en el texto de la portada la palabra sigue prohibida.
  *
