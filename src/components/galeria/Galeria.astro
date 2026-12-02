@@ -1,26 +1,17 @@
 ---
-// Galeria.astro — «Así se ve Presu»: capturas REALES de la app (con la base de demostración) dentro
-// de los marcos realistas de los momentos.
+// Galeria.astro — «Así se ve Presu»: cuatro escenas de escritorio con Presu en el Mac y en el iPhone.
 //
-// - Un MacBook grande con las cuatro pantallas del escritorio. Se cambian con las pestañas de abajo
-//   y, a la vista y sin «reducir movimiento», solas cada 5 s con un fundido (`galeria.ts`). Las
-//   capturas del escritorio son recortes del área de contenido, sin la barra lateral: cada una va en
-//   una ventana de la app (barra lateral y título dibujados) con la medida justa de su captura,
-//   sobre el fondo de escritorio del Mac. Así no queda ninguna franja vacía y nada se estira.
-//   «Una categoría» es el cajón de una categoría: su ventana va a toda la altura, con el cajón a la
-//   derecha sobre Categorías atenuada.
-// - En una pantalla angosta (el celular), el MacBook muestra un recorte ampliado de lo importante de
-//   cada captura, sin la ventana, para que la letra de la captura no quede ilegible.
-// - Dos iPhone al lado, montados un poco uno sobre otro. Sus capturas traen su propia barra de
-//   estado: el marco no dibuja la suya (`barraDeEstado={false}`), y su Dynamic Island queda encima
-//   de la de la captura, en el mismo lugar.
-// - En el celular, una fila que se desliza de lado con imán (scroll-snap), sin scroll de la página.
+// 🔴 Las escenas son FONDOS hechos con IA (OpenRouter, modelo de imágenes de OpenAI) con pantallas
+// en verde croma, y encima, compuestas a mano, las CAPTURAS REALES de la app con la base de
+// demostración (registro en el scratchpad de la sesión: ia-imagenes/registro.md, composite_v2.py).
+// La interfaz que se ve NO la dibujó la IA: si cambia la app, se vuelven a componer las capturas
+// nuevas sobre los mismos fondos. No se le pide a la IA que redibuje pantallas de Presu.
 //
-// Cada `<img>` lleva `alt` en español que dice qué pantalla es, sin cifras ni afirmaciones nuevas,
-// `width`/`height` leídos del archivo y carga perezosa. Los textos de las pestañas son los nombres
-// de las pantallas.
-import Portatil from '../momentos/Portatil.astro';
-import Telefono from '../momentos/Telefono.astro';
+// - Una imagen grande (16:9) y, debajo, pestañas con lo que muestra el Mac en cada escena. A la
+//   vista y sin «reducir movimiento», cambia sola cada 5 s con un fundido (`galeria.ts`); al tocar
+//   una pestaña deja de avanzar sola.
+// - Cada `<img>` lleva `alt` en español que dice la escena y la pantalla, sin cifras; `width` y
+//   `height` del archivo, y carga perezosa (la galería va lejos del pliegue).
 import { dimensionesWebp } from '../../lib/dimensiones-webp.js';
 
 const img = (src: string) => {
@@ -28,142 +19,69 @@ const img = (src: string) => {
   return { src, width: ancho, height: alto };
 };
 
-const MENU = ['Inicio', 'Movimientos', 'Categorías', 'Cuentas', 'Análisis'];
-
-// La medida de cada ventana, en em de la pantalla del MacBook (1em = 1/64 de su ancho; la pantalla
-// mide 64 × 41,6 em y la barra de menú 1,55). La ventana es tan ancha como cabe (ANCHO_MAX) salvo
-// que su captura la haga más alta que la pantalla (ALTO_MAX): entonces se angosta.
-const LADO = 10.5; // la barra lateral
-const AIRE_X = 3.6; // el margen del contenido, a los dos lados
-const TITULO = 4.3; // el título y su aire de arriba
-const AIRE_ABAJO = 1.6;
-const ANCHO_MAX = 60;
-const ALTO_MAX = 36;
-const anchoDeLaVentana = (c: { width: number; height: number }) => {
-  const proporcion = c.height / c.width;
-  const ancho = ANCHO_MAX - LADO - AIRE_X;
-  const alto = TITULO + ancho * proporcion + AIRE_ABAJO;
-  if (alto <= ALTO_MAX) return ANCHO_MAX;
-  return (ALTO_MAX - TITULO - AIRE_ABAJO) / proporcion + LADO + AIRE_X;
-};
-const escritorio = [
+const escenas = [
   {
     nombre: 'Inicio',
-    activo: 'Inicio',
-    captura: img('/capturas/escritorio-inicio.webp'),
-    alt: 'Inicio de Presu en el Mac: el veredicto del mes, lo que entró y salió, y tus topes por categoría',
+    imagen: img('/capturas/escenas/galeria-1-escritorio-frente.webp'),
+    alt: 'Un escritorio con un MacBook y un iPhone en su base. El Mac muestra el Inicio de Presu con el veredicto del mes y tus topes; el iPhone, Lo que viene. Pantallas de Presu con datos de ejemplo.',
   },
   {
     nombre: 'Una categoría',
-    activo: 'Categorías',
-    fondo: img('/capturas/escritorio-categorias.webp'),
-    titulo: 'Categorías',
-    captura: img('/capturas/escritorio-ritmo.webp'),
-    cajon: true,
-    alt: 'Una categoría de Presu en el Mac, con lo gastado día a día contra la línea para cerrar en tu tope',
+    imagen: img('/capturas/escenas/galeria-2-escritorio-angulo.webp'),
+    alt: 'Un MacBook y un iPhone sobre un escritorio oscuro. El Mac muestra Categorías de Presu con el cajón de Mercado abierto y su ritmo del mes. Pantallas de Presu con datos de ejemplo.',
   },
   {
     nombre: 'Categorías',
-    activo: 'Categorías',
-    captura: img('/capturas/escritorio-categorias.webp'),
-    alt: 'Categorías de Presu en el Mac, cada una con lo que llevas y su tope',
+    imagen: img('/capturas/escenas/galeria-4-escritorio-arriba.webp'),
+    alt: 'Un MacBook visto desde arriba, junto a un café y un iPhone. El Mac muestra las tarjetas de Categorías de Presu, cada una con lo que llevas y su tope. Pantallas de Presu con datos de ejemplo.',
   },
   {
-    nombre: 'Movimientos',
-    activo: 'Movimientos',
-    captura: img('/capturas/escritorio-movimientos.webp'),
-    alt: 'Movimientos de Presu en el Mac, con su comercio, su categoría y su cuenta',
-  },
-];
-const celular = [
-  {
-    nombre: 'Inicio',
-    captura: img('/capturas/celular-inicio.webp'),
-    alt: 'Inicio de Presu en el iPhone, con lo que llevas en el mes y los movimientos de hoy',
-  },
-  {
-    nombre: 'Lo que viene',
-    captura: img('/capturas/celular-lo-que-viene.webp'),
-    alt: 'Lo que viene en Presu para iPhone, con lo que se repite cada mes',
+    nombre: 'Con el iPhone',
+    imagen: img('/capturas/escenas/galeria-3-escritorio-cerca.webp'),
+    alt: 'Un MacBook y un iPhone de cerca, con luz verde de fondo. Los dos muestran el Inicio de Presu: el Mac con el veredicto del mes y el iPhone con lo que llevas en tu día a día. Pantallas de Presu con datos de ejemplo.',
   },
 ];
 ---
 
 <div class="galeria" data-galeria>
-  <div class="galeria__fila">
-    <figure class="pieza pieza--mac">
-      <Portatil ancho={860} decorativo={false}>
-        <div class="pantallas">
-          {
-            escritorio.map((p, i) => (
-              <div
-                class="pantalla-app"
-                id={`galeria-pantalla-${i}`}
-                role="tabpanel"
-                aria-labelledby={`galeria-pestana-${i}`}
-                data-pantalla={i}
-                data-activa={i === 0 ? '' : undefined}
-                aria-hidden={i === 0 ? undefined : 'true'}
-              >
-                <div
-                  class:list={['ventana-app', p.cajon && 'ventana-app--alta']}
-                  style={`--ancho-ventana:${(p.cajon ? ANCHO_MAX : anchoDeLaVentana(p.captura)).toFixed(2)}em`}
-                >
-                  <aside class="lado" aria-hidden="true">
-                    <span class="luces"><i /><i /><i /></span>
-                    <span class="marca-presu">presu</span>
-                    {MENU.map((m) => (
-                      <span class:list={['lado__item', m === p.activo && 'lado__item--activo']}>{m}</span>
-                    ))}
-                  </aside>
-                  <div class="contenido">
-                    <p class="contenido__titulo" aria-hidden="true">
-                      {p.titulo ?? p.nombre}
-                    </p>
-                    {p.cajon && p.fondo ? (
-                      <>
-                        <img class="captura captura--atenuada" {...p.fondo} alt="" loading="lazy" decoding="async" />
-                        <div class="cajon">
-                          <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
-                        </div>
-                      </>
-                    ) : (
-                      <img class="captura" {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </Portatil>
-      <div class="pestanas" role="tablist" aria-label="Pantallas de Presu en el Mac">
-        {
-          escritorio.map((p, i) => (
-            <button
-              type="button"
-              class="pestana"
-              role="tab"
-              id={`galeria-pestana-${i}`}
-              aria-controls={`galeria-pantalla-${i}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              data-pantalla-boton={i}
-            >
-              {p.nombre}
-            </button>
-          ))
-        }
-      </div>
-    </figure>
-
+  <div class="escenario">
     {
-      celular.map((p, i) => (
-        <figure class:list={['pieza', 'pieza--iphone', `pieza--iphone-${i}`]}>
-          <Telefono ancho={260} barraDeEstado={false} decorativo={false}>
-            <img {...p.captura} alt={p.alt} loading="lazy" decoding="async" />
-          </Telefono>
-          <figcaption class="pie">{p.nombre}</figcaption>
+      escenas.map((e, i) => (
+        <figure
+          class="escena"
+          id={`galeria-pantalla-${i}`}
+          role="tabpanel"
+          aria-labelledby={`galeria-pestana-${i}`}
+          data-pantalla={i}
+          data-activa={i === 0 ? '' : undefined}
+          aria-hidden={i === 0 ? undefined : 'true'}
+        >
+          <img
+            src={e.imagen.src}
+            width={e.imagen.width}
+            height={e.imagen.height}
+            alt={e.alt}
+            loading="lazy"
+            decoding="async"
+          />
         </figure>
+      ))
+    }
+  </div>
+  <div class="pestanas" role="tablist" aria-label="Escenas de Presu en el Mac y el iPhone">
+    {
+      escenas.map((e, i) => (
+        <button
+          type="button"
+          class="pestana"
+          role="tab"
+          id={`galeria-pestana-${i}`}
+          aria-controls={`galeria-pantalla-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          data-pantalla-boton={i}
+        >
+          {e.nombre}
+        </button>
       ))
     }
   </div>
@@ -175,232 +93,50 @@ const celular = [
 
 <style>
   .galeria {
-    position: relative;
-  }
-  .galeria__fila {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto;
-    align-items: end;
-  }
-  .pieza {
-    margin: 0;
-  }
-  .pieza--mac {
-    grid-column: 1;
-    grid-row: 1;
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--space-8);
-    width: min(100% - 330px, 860px);
   }
-  /* Los dos iPhone, montados sobre el borde derecho del MacBook, uno un poco detrás del otro. */
-  /* Los dos iPhone, a la derecha y escalonados: se tocan apenas, y las dos pantallas se leen. */
-  .pieza--iphone {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-3);
-    width: 230px;
-  }
-  .pieza--iphone-0 {
-    z-index: 3;
-    right: 232px;
-    bottom: 40px;
-  }
-  .pieza--iphone-1 {
-    z-index: 2;
-    right: 0;
-    bottom: 120px;
-  }
-  /* En el escritorio los iPhone van montados y su rótulo quedaría tapado: solo en la fila del celular. */
-  .pie {
-    display: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-
-  /* ───────── Dentro de la pantalla del MacBook (1em = 1/64 de su ancho) ───────── */
-  /* El fondo de escritorio del Mac: oscuro, con el verde de Presu y un poco de índigo. */
-  .pantallas {
+  /* La imagen grande, con un borde que se funde en el fondo de la página en vez de un rectángulo pegado. */
+  .escenario {
     position: relative;
-    flex: 1;
-    min-height: 0;
-    background:
-      radial-gradient(60% 70% at 18% 20%, rgba(52, 211, 153, 0.28), transparent 70%),
-      radial-gradient(55% 65% at 85% 85%, rgba(129, 140, 248, 0.24), transparent 70%),
-      radial-gradient(80% 60% at 60% 10%, rgba(42, 44, 110, 0.6), transparent 75%),
-      linear-gradient(160deg, #0d1512, #0b0b14 55%, #120f1c);
-  }
-  .pantalla-app {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    transition: opacity 0.7s ease;
-  }
-  .pantalla-app[data-activa] {
-    opacity: 1;
-  }
-  .ventana-app {
-    width: var(--ancho-ventana);
-    display: grid;
-    grid-template-columns: 10.5em 1fr;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    border-radius: 0.9em;
-    background: #16151a;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #08080a;
     box-shadow:
-      0 0.3em 0.8em rgba(0, 0, 0, 0.35),
-      0 2em 4em -0.5em rgba(0, 0, 0, 0.6);
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 40px 90px -40px rgba(0, 0, 0, 0.8),
+      0 30px 120px -60px rgba(52, 211, 153, 0.25);
   }
-  .ventana-app--alta {
-    height: 36em;
-  }
-  .lado {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25em;
-    padding: 1em 1em 1.4em;
-    background: #111014;
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
-  }
-  .luces {
-    display: flex;
-    gap: 0.45em;
-    margin: 0 0 1.2em 0.3em;
-  }
-  .luces i {
-    width: 0.75em;
-    height: 0.75em;
-    border-radius: 50%;
-    background: #ff5f57;
-  }
-  .luces i:nth-child(2) {
-    background: #febc2e;
-  }
-  .luces i:nth-child(3) {
-    background: #28c840;
-  }
-  .marca-presu {
-    position: relative;
-    isolation: isolate;
-    align-self: flex-start;
-    margin: 0 0 1em 0.5em;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: 1.7em;
-    letter-spacing: -0.04em;
-  }
-  .marca-presu::after {
+  .escenario::after {
     content: '';
     position: absolute;
-    left: -0.06em;
-    right: -0.08em;
-    bottom: 0.12em;
-    height: 0.2em;
-    border-radius: 999px;
-    background: var(--presu-emerald);
-    transform: rotate(-2deg);
-    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(130% 120% at 50% 45%, transparent 62%, rgba(8, 8, 10, 0.55) 100%),
+      linear-gradient(to bottom, transparent 78%, rgba(8, 8, 10, 0.35));
   }
-  .lado__item {
-    padding: 0.6em 0.8em;
-    border-radius: 0.7em;
-    font-size: 0.95em;
-    color: var(--text-secondary);
+  .escena {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
   }
-  .lado__item--activo {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-primary);
+  .escena[data-activa] {
+    opacity: 1;
   }
-  .contenido {
-    position: relative;
-    min-width: 0;
-    overflow: hidden;
-    padding: 1.5em 1.8em 1.6em;
-  }
-  .contenido__titulo {
-    margin: 0 0 0.9em;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: 1.7em;
-    line-height: 1.1;
-  }
-  .captura {
+  .escena img {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 0.3em;
-  }
-  .captura--atenuada {
-    opacity: 0.35;
-  }
-  .cajon {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 42%;
-    background: #16151a;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: -2em 0 4em rgba(0, 0, 0, 0.55);
-  }
-  .cajon .captura {
-    border-radius: 0;
+    height: 100%;
+    object-fit: cover;
   }
 
-  /* En una pantalla angosta: sin ventana ni fondo de escritorio, un recorte ampliado de cada captura
-     (lo de arriba a la izquierda, donde está lo importante), para que su letra se lea. */
-  @container (max-width: 420px) {
-    .pantalla-app {
-      place-items: stretch;
-    }
-    .ventana-app,
-    .ventana-app--alta {
-      width: auto;
-      height: auto;
-      display: block;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-    .lado,
-    .contenido__titulo,
-    .captura--atenuada {
-      display: none;
-    }
-    .contenido {
-      position: absolute;
-      inset: 0;
-      padding: 0;
-    }
-    .captura {
-      width: 175%;
-      max-width: none;
-      border-radius: 0;
-    }
-    .cajon {
-      position: static;
-      width: 100%;
-      border: 0;
-      box-shadow: none;
-    }
-    .cajon .captura {
-      width: 100%;
-    }
-  }
-
-  /* ───────── Las pestañas ───────── */
   .pestanas {
     display: flex;
     flex-wrap: wrap;
@@ -448,52 +184,26 @@ const celular = [
     box-shadow: var(--focus-ring);
   }
 
-  /* ───────── Pantallas medianas: los iPhone, más chicos ───────── */
-  @media (max-width: 1100px) {
-    .pieza--mac {
-      width: min(100% - 250px, 860px);
-    }
-    .pieza--iphone {
-      width: 172px;
-    }
-    .pieza--iphone-0 {
-      right: 176px;
-      bottom: 40px;
-    }
-    .pieza--iphone-1 {
-      bottom: 100px;
-    }
-  }
-
-  /* ───────── El celular: una fila que se desliza de lado, con imán ───────── */
-  @media (max-width: 760px) {
+  /* El celular: la imagen a todo el ancho de la pantalla (sin el margen) y las pestañas en una línea. */
+  @media (max-width: 640px) {
     .galeria {
-      margin: 0 calc(-1 * var(--screen-pad));
-    }
-    .galeria__fila {
-      display: flex;
-      align-items: center;
-      gap: var(--space-6);
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding: var(--space-6) var(--screen-pad) var(--space-8);
-      scrollbar-width: none;
-      overscroll-behavior-x: contain;
-    }
-    .galeria__fila::-webkit-scrollbar {
-      display: none;
-    }
-    .pieza {
-      flex: none;
-      scroll-snap-align: center;
-    }
-    .pieza--mac {
-      width: 88vw;
       gap: var(--space-5);
+    }
+    .escenario {
+      width: calc(100% + 2 * var(--screen-pad));
+      margin: 0 calc(-1 * var(--screen-pad));
+      border-radius: 0;
+      box-shadow: none;
     }
     .pestanas {
       flex-wrap: nowrap;
       gap: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pestanas::-webkit-scrollbar {
+      display: none;
     }
     .pestana {
       min-height: 36px;
@@ -501,18 +211,9 @@ const celular = [
       font-size: var(--text-caption);
       white-space: nowrap;
     }
-    .pie {
-      display: block;
-    }
-    .pieza--iphone {
-      position: relative;
-      right: auto;
-      bottom: auto;
-      width: 62vw;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pantalla-app {
+    .escena {
       transition: none;
     }
   }

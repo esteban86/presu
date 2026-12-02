@@ -22,17 +22,17 @@ import MomentoEntraSolo from '../components/momentos/MomentoEntraSolo.astro';
 import MomentoComoVas from '../components/momentos/MomentoComoVas.astro';
 import MomentoQueViene from '../components/momentos/MomentoQueViene.astro';
 import Galeria from '../components/galeria/Galeria.astro';
-import Telefono from '../components/momentos/Telefono.astro';
 import { dimensionesWebp } from '../lib/dimensiones-webp.js';
 import homeJsonLd from '../data/home-jsonld.json';
 import afirmaciones from '../data/afirmaciones.json';
 
-// El iPhone del hero: la captura real del Inicio, con su ancho y alto leídos del archivo.
-const capturaDelHero = (() => {
-  const src = '/capturas/celular-inicio.webp';
+// Las escenas: fondos de IA con las capturas REALES compuestas en las pantallas (ver `Galeria.astro`).
+const escena = (src: string) => {
   const { ancho, alto } = dimensionesWebp(src);
   return { src, width: ancho, height: alto };
-})();
+};
+const escenaDelHero = escena('/capturas/escenas/hero-1-mano-sala.webp');
+const escenaDelDolor = escena('/capturas/escenas/hero-2-mesa-cafe.webp');
 
 // Turnstile: solo se renderiza si hay site key (build-time). Sin ella, el widget
 // no aparece y el worker no exige token (rollout inerte hasta provisionar).
@@ -181,30 +181,41 @@ const jsonLd = {
       <!-- Derecha: la captura real del Inicio en un iPhone (Tarea 9 la reemplaza por `Vsl`). -->
       <div class="hero-viz">
         <div class="hero-shot-glow" aria-hidden="true"></div>
-        {/* Tarea 9: el video (`Vsl`) reemplaza este iPhone. Mientras tanto, la captura real del Inicio,
-            cargada de una: está arriba del pliegue y es lo primero que se ve. */}
-        <div class="hero-telefono">
-          <Telefono ancho={320} barraDeEstado={false} decorativo={false}>
-            <img
-              src={capturaDelHero.src}
-              width={capturaDelHero.width}
-              height={capturaDelHero.height}
-              alt="Inicio de Presu en el iPhone, con lo que llevas en el mes y los movimientos de hoy"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </Telefono>
-        </div>
+        {/* Tarea 9: el video (`Vsl`) reemplaza esta escena. Mientras tanto, una mano con el iPhone y
+            Presu en la pantalla, cargada de una: está arriba del pliegue y es lo primero que se ve.
+            🔴 El fondo es de IA y la pantalla es la CAPTURA REAL compuesta encima (ver `Galeria.astro`). */}
+        <figure class="hero-escena">
+          <img
+            src={escenaDelHero.src}
+            width={escenaDelHero.width}
+            height={escenaDelHero.height}
+            alt="Una mano sostiene un iPhone en una sala al anochecer, con la ciudad iluminada detrás. En la pantalla, el Inicio de Presu con datos de ejemplo."
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
       </div>
     </div>
   </section>
 
   <!-- ══════════════════ 2 · EL DOLOR ══════════════════ -->
   <Section eyebrow="Te suena">
-    <div class="sec-head reveal">
-      <h2>No es que gastes de más. Es que <span class="mark">nunca lo ves</span> todo junto.</h2>
-      <p class="sec-lead">Y anotar cada cosa a mano no es vida.</p>
+    <div class="dolor-cabeza">
+      <div class="sec-head reveal">
+        <h2>No es que gastes de más. Es que <span class="mark">nunca lo ves</span> todo junto.</h2>
+        <p class="sec-lead">Y anotar cada cosa a mano no es vida.</p>
+      </div>
+      <figure class="dolor-escena reveal">
+        <img
+          src={escenaDelDolor.src}
+          width={escenaDelDolor.width}
+          height={escenaDelDolor.height}
+          alt="Un iPhone sobre una mesa de madera, junto a una taza de café y un papel doblado, con luz de la tarde. En la pantalla, el Inicio de Presu con datos de ejemplo."
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
     </div>
     <div class="dolores">
       {dolores.map((d) => (
@@ -715,11 +726,55 @@ const jsonLd = {
   /* ───────── Huecos: pantallazos (Tarea 8) y video (Tarea 9) ─────────
      Un panel oscuro enmarcado con su rótulo, para que la página se vea terminada
      mientras llegan las piezas reales. Lo reemplazan `Captura` y `Vsl`. */
-  .hero-telefono {
+  /* La escena del hero se funde con la página: los bordes se van a negro con una máscara, sin marco. */
+  .hero-escena {
     position: relative;
     z-index: 1;
+    margin: 0;
     display: flex;
     justify-content: center;
+  }
+  .hero-escena img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    /* Cuatro bordes que se van a transparente (dos gradientes cruzados): sin rectángulo pegado. */
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* El dolor, con la escena del iPhone en la mesa al lado del titular. */
+  .dolor-cabeza {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-10);
+    align-items: center;
+  }
+  .dolor-escena {
+    margin: 0;
+    justify-self: end;
+    width: 100%;
+    max-width: 380px;
+  }
+  .dolor-escena img {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    mask-composite: intersect;
   }
 
   /* ───────────────── Cabeceras de sección ───────────────── */
@@ -1313,6 +1368,17 @@ const jsonLd = {
 
   /* ───────────────── Responsive ───────────────── */
   @media (max-width: 960px) {
+    .dolor-cabeza {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .dolor-escena {
+      justify-self: center;
+      max-width: 300px;
+    }
+    .hero-escena img {
+      max-width: 400px;
+    }
     .hero-grid,
     .verbo,
     .familia {

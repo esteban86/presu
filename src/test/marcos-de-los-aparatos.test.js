@@ -89,11 +89,8 @@ describe('los marcos de los aparatos', () => {
     expect(fuente('Portatil.astro')).toMatch(
       /@container \(max-width: 420px\) \{\s*\.lienzo \{\s*font-size: calc\(100cqi \/ 40\);/,
     );
-    // Y lo de adentro elige su recorte a esa escala: el veredicto y las donas, y en la galería la
-    // captura ampliada, sin la ventana.
+    // Y lo de adentro elige su recorte a esa escala: el veredicto y las donas.
     expect(fuente('MomentoComoVas.astro')).toMatch(/@container \(max-width: 420px\) \{[\s\S]*?\.tarjeta--ritmo \{\s*display: none;/);
-    const galeria = readFileSync(join(RAIZ, 'src', 'components', 'galeria', 'Galeria.astro'), 'utf8');
-    expect(galeria).toMatch(/@container \(max-width: 420px\) \{[\s\S]*?\.captura \{\s*width: 175%;/);
   });
 
   it('sin @property, las donas van llenas desde el principio (sin un estado equivocado)', () => {

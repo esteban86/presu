@@ -12,9 +12,9 @@
  * - Presu llega a Mac, Windows e iPhone a la vez (decisión del fundador, 2026-11-27):
  *   la página no dice que el celular «ya está», ni que viene «próximamente».
  *
- * Nota para el fundador (revisión final, #39): la captura real de «Lo que viene» del iPhone
- * (`public/capturas/celular-lo-que-viene.webp`) dice «pago» («Tus pagos fijos», «Cada pago dice de
- * dónde salió el dato»). Ahí «pago» son las cuentas de la persona (arriendo, servicios), no algo que
+ * Nota para el fundador (revisión final, #39): la captura real de «Lo que viene» del iPhone, que
+ * va compuesta en la escena `public/capturas/escenas/galeria-1-escritorio-frente.webp`, dice «pago»
+ * («Tus pagos fijos», «Cada pago dice de dónde salió el dato»). Ahí «pago» son las cuentas de la persona (arriendo, servicios), no algo que
  * Presu cobra, y es la pantalla tal cual: se acepta sin recortarla. Esta prueba lee el TEXTO de la
  * página, no lo que hay dentro de las imágenes; en el texto de la portada la palabra sigue prohibida.
  *

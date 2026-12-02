@@ -1,21 +1,21 @@
 /**
- * Las capturas reales de la app en la galería «Así se ve Presu» (spec «presu.io que vende», CA11,
- * CA12; #39). Son de la app con la base de demostración (receta en el repo de la app,
- * docs/web/capturas.md) y van dentro de los marcos realistas (`Portatil.astro`, `Telefono.astro`).
+ * Las escenas de la portada (#39): fondos hechos con IA con las CAPTURAS REALES de la app compuestas
+ * en las pantallas (`public/capturas/escenas/`; ver el comentario de `Galeria.astro`). Van en el hero,
+ * en «Te suena» y en la galería «Así se ve Presu».
  *
- * - Cada `<img>` de `/capturas/` tiene `alt` en español sin cifras, `width` y `height` iguales a los
- *   del archivo (sin saltos al cargar) y carga perezosa: la galería va lejos del pliegue. La única
- *   que carga de una es la del hero (arriba del pliegue, `fetchpriority="high"`).
- * - Cada archivo de `public/capturas/` está en la galería y pesa como mucho 400 KB.
- * - No queda ningún hueco de captura (`.hueco-captura`).
- * - En el iPhone, la captura es hija directa de la pantalla (la llena con `object-fit: cover`) y el
- *   marco no dibuja su barra de estado ni su barra de inicio: la captura trae las suyas.
- * - Los marcos de la galería sí se leen (sin `aria-hidden`): ahí el contenido son las capturas.
+ * - Cada `<img>` de `/capturas/` tiene `alt` en español, sin cifras, que nombra el aparato y dice
+ *   que la pantalla es de Presu con datos de ejemplo; `width` y `height` iguales a los del archivo
+ *   (sin saltos al cargar).
+ * - Solo la del hero carga de una (`eager`, `fetchpriority="high"`): está arriba del pliegue. Las
+ *   demás, perezosas.
+ * - Cada archivo de `public/capturas/` se usa en la portada y pesa como mucho 400 KB.
+ * - La galería: una escena por pestaña, cada panel con `aria-labelledby` a su pestaña, una sola a la vista.
+ * - No queda ningún hueco de captura.
  *
  * Se revisa el HTML CONSTRUIDO. Corre `npm run build` antes.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { parse } from 'parse5';
 import { describe, expect, it } from 'vitest';
 import { dimensionesWebp } from '../lib/dimensiones-webp.js';
@@ -24,7 +24,7 @@ const RAIZ = process.cwd();
 const RUTA = join(RAIZ, 'dist', 'index.html');
 const CARPETA = join(RAIZ, 'public', 'capturas');
 const TOPE_DE_PESO = 400 * 1024;
-const MONTO = /\$\s?\d|\d{1,3}\.\d{3}/;
+const CIFRA = /\$\s?\d|\d{1,3}\.\d{3}/;
 
 const atributo = (n, nombre) => n.attrs?.find((a) => a.name === nombre)?.value;
 const clases = (n) => (atributo(n, 'class') ?? '').split(/\s+/);
@@ -34,107 +34,86 @@ function buscar(n, cumple, salida = []) {
   if (n.content) buscar(n.content, cumple, salida);
   return salida;
 }
+function archivos(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name.startsWith('.') ? [] : e.isDirectory() ? archivos(join(dir, e.name)) : [join(dir, e.name)],
+  );
+}
 
 function cargar() {
   expect(existsSync(RUTA), 'falta dist/index.html: corre npm run build').toBe(true);
   return parse(readFileSync(RUTA, 'utf8'));
 }
-const capturasDe = (doc) =>
-  buscar(doc, (n) => n.nodeName === 'img' && (atributo(n, 'src') ?? '').startsWith('/capturas/'));
+const capturasDe = (raiz) =>
+  buscar(raiz, (n) => n.nodeName === 'img' && (atributo(n, 'src') ?? '').startsWith('/capturas/'));
 const galeriaDe = (doc) => buscar(doc, (n) => atributo(n, 'data-galeria') !== undefined)[0];
+const heroDe = (doc) => buscar(doc, (n) => n.nodeName === 'section' && clases(n).includes('hero'))[0];
 
-describe('capturas reales en la galería «Así se ve Presu»', () => {
-  it('hay una galería con las capturas, y fuera de ella solo la del hero', () => {
-    const doc = cargar();
-    const galeria = galeriaDe(doc);
-    expect(galeria, 'falta [data-galeria]').toBeDefined();
-    const todas = capturasDe(doc);
-    expect(capturasDe(galeria).length).toBeGreaterThanOrEqual(6);
-    const [hero] = buscar(doc, (n) => n.nodeName === 'section' && clases(n).includes('hero'));
-    expect(capturasDe(galeria).length + capturasDe(hero).length).toBe(todas.length);
+describe('escenas con las pantallas reales', () => {
+  it('cada escena tiene alt en español sin cifras, que dice que la pantalla es de Presu con datos de ejemplo', () => {
+    const imgs = capturasDe(cargar());
+    expect(imgs.length).toBeGreaterThanOrEqual(6);
+    for (const img of imgs) {
+      const src = atributo(img, 'src');
+      const alt = atributo(img, 'alt') ?? '';
+      expect(alt.length, `${src}: alt muy corto`).toBeGreaterThan(40);
+      expect(alt, `${src}: alt con cifras`).not.toMatch(CIFRA);
+      expect(alt, `${src}: alt sin el aparato`).toMatch(/\b(Mac|iPhone)\b/);
+      expect(alt, `${src}: alt sin decir que es Presu con datos de ejemplo`).toMatch(/Presu[^.]*datos de ejemplo/);
+    }
   });
 
-  it('cada captura con texto alternativo tiene alt en español sin cifras, width, height y carga perezosa', () => {
-    for (const img of capturasDe(cargar())) {
+  it('width y height iguales a los del archivo; solo la del hero carga de una', () => {
+    const doc = cargar();
+    const hero = heroDe(doc);
+    const delHero = new Set(capturasDe(hero));
+    expect(delHero.size, 'el hero sin escena').toBe(1);
+    for (const img of capturasDe(doc)) {
       const src = atributo(img, 'src');
-      const alt = atributo(img, 'alt');
-      expect(alt, `${src} sin atributo alt`).toBeDefined();
-      // La de fondo del cajón de «Una categoría» es decorativa (alt vacío); las demás dicen qué pantalla es.
-      if (alt !== '') {
-        expect(alt.length, `${src}: alt muy corto`).toBeGreaterThan(20);
-        expect(alt, `${src}: alt con cifras`).not.toMatch(MONTO);
-        expect(alt, `${src}: alt sin decir el aparato`).toMatch(/\b(Mac|iPhone)\b/);
-      }
       const { ancho, alto } = dimensionesWebp(src);
       expect(atributo(img, 'width'), `${src} width`).toBe(String(ancho));
       expect(atributo(img, 'height'), `${src} height`).toBe(String(alto));
-      const enElHero = atributo(img, 'fetchpriority') === 'high';
-      expect(atributo(img, 'loading'), `${src}: loading`).toBe(enElHero ? 'eager' : 'lazy');
+      if (delHero.has(img)) {
+        expect(atributo(img, 'loading')).toBe('eager');
+        expect(atributo(img, 'fetchpriority')).toBe('high');
+      } else {
+        expect(atributo(img, 'loading'), `${src} sin loading="lazy"`).toBe('lazy');
+        expect(atributo(img, 'fetchpriority'), `${src}: solo el hero tiene prioridad`).toBeUndefined();
+      }
     }
   });
 
-  it('cada pantalla del escritorio y del iPhone tiene una captura con alt', () => {
-    const conAlt = capturasDe(cargar()).filter((i) => atributo(i, 'alt'));
-    const srcs = conAlt.map((i) => atributo(i, 'src'));
-    for (const nombre of [
-      'escritorio-inicio',
-      'escritorio-ritmo',
-      'escritorio-categorias',
-      'escritorio-movimientos',
-      'celular-inicio',
-      'celular-lo-que-viene',
-    ])
-      expect(srcs, nombre).toContain(`/capturas/${nombre}.webp`);
-  });
-
-  it('cada archivo de public/capturas está en la galería y pesa ≤ 400 KB', () => {
+  it('cada archivo de public/capturas se usa en la portada y pesa ≤ 400 KB', () => {
     expect(existsSync(CARPETA), 'falta public/capturas').toBe(true);
-    const archivos = readdirSync(CARPETA).filter((f) => !f.startsWith('.'));
-    expect(archivos.length).toBeGreaterThan(0);
-    const usadas = new Set(capturasDe(galeriaDe(cargar())).map((i) => atributo(i, 'src').slice('/capturas/'.length)));
-    for (const f of archivos) {
-      expect(statSync(join(CARPETA, f)).size, `${f} pesa más de 400 KB`).toBeLessThanOrEqual(TOPE_DE_PESO);
+    const todos = archivos(CARPETA).map((f) => `/${relative(join(RAIZ, 'public'), f)}`);
+    expect(todos.length).toBeGreaterThan(0);
+    const usadas = new Set(capturasDe(cargar()).map((i) => atributo(i, 'src')));
+    for (const f of todos) {
+      expect(statSync(join(RAIZ, 'public', f)).size, `${f} pesa más de 400 KB`).toBeLessThanOrEqual(TOPE_DE_PESO);
       expect(usadas, `${f} no se usa`).toContain(f);
     }
-    for (const f of usadas) expect(archivos, `${f} no está en public/capturas`).toContain(f);
+    for (const f of usadas) expect(todos, `${f} no está en public/`).toContain(f);
   });
 
-  it('no queda ningún hueco de captura', () => {
-    const huecos = buscar(cargar(), (n) => clases(n).includes('hueco-captura'));
-    expect(huecos).toEqual([]);
-  });
-
-  it('en el iPhone, la captura llena la pantalla y el marco no dibuja otra barra de estado', () => {
+  it('la galería: una escena por pestaña, con aria-labelledby, y una sola a la vista', () => {
     const galeria = galeriaDe(cargar());
-    const iphones = buscar(galeria, (n) => clases(n).includes('iphone'));
-    expect(iphones.length).toBe(2);
-    for (const t of iphones) {
-      expect(atributo(t, 'aria-hidden'), 'el marco de la galería tiene que leerse').toBeUndefined();
-      const [lienzo] = buscar(t, (n) => clases(n).includes('lienzo'));
-      const hijos = (lienzo.childNodes ?? []).filter((n) => n.tagName);
-      expect(hijos.map((n) => n.tagName)).toEqual(['img']);
-      expect(buscar(t, (n) => clases(n).includes('barra-de-estado'))).toEqual([]);
-      expect(buscar(t, (n) => clases(n).includes('inicio-barra'))).toEqual([]);
-    }
-    const [mac] = buscar(galeria, (n) => clases(n).includes('mac'));
-    expect(atributo(mac, 'aria-hidden')).toBeUndefined();
-  });
-
-  it('las pestañas del MacBook controlan sus pantallas, y solo una está a la vista', () => {
-    const galeria = galeriaDe(cargar());
+    expect(galeria, 'falta [data-galeria]').toBeDefined();
     const pestanas = buscar(galeria, (n) => atributo(n, 'role') === 'tab');
     const paneles = buscar(galeria, (n) => atributo(n, 'role') === 'tabpanel');
-    expect(pestanas.length).toBe(4);
-    expect(paneles.length).toBe(4);
-    for (const p of pestanas) {
-      const id = atributo(p, 'aria-controls');
-      expect(paneles.map((x) => atributo(x, 'id'))).toContain(id);
-    }
+    expect(pestanas.length).toBe(paneles.length);
+    expect(paneles.length).toBeGreaterThanOrEqual(3);
+    for (const p of pestanas) expect(paneles.map((x) => atributo(x, 'id'))).toContain(atributo(p, 'aria-controls'));
     for (const panel of paneles) {
-      const pestana = atributo(panel, 'aria-labelledby');
-      expect(pestanas.map((x) => atributo(x, 'id')), 'panel sin aria-labelledby a su pestaña').toContain(pestana);
+      expect(pestanas.map((x) => atributo(x, 'id')), 'panel sin aria-labelledby a su pestaña').toContain(
+        atributo(panel, 'aria-labelledby'),
+      );
+      expect(capturasDe(panel).length, 'panel sin escena').toBe(1);
     }
     expect(pestanas.filter((p) => atributo(p, 'aria-selected') === 'true').length).toBe(1);
     expect(paneles.filter((p) => atributo(p, 'aria-hidden') !== 'true').length).toBe(1);
+  });
+
+  it('no queda ningún hueco de captura', () => {
+    expect(buscar(cargar(), (n) => clases(n).includes('hueco-captura'))).toEqual([]);
   });
 });

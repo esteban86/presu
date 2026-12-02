@@ -1,7 +1,8 @@
 /**
  * Los momentos animados y las capturas reales dicen las MISMAS cifras (#39, revisión final).
  *
- * `src/data/capturas-cifras.json` guarda lo que se lee en las capturas de `public/capturas/` (cómo se
+ * `src/data/capturas-cifras.json` guarda lo que se lee en las capturas reales de la app, las que van
+ * compuestas en las escenas de `public/capturas/escenas/` (cómo se
  * leyó, en su campo `_como`). `src/data/momentos.json` lo escribe `scripts/actualizar-datos-de-la-demo.mjs`
  * con el código de la app sobre la misma base. Si una captura se vuelve a tomar con otra demo, o el
  * generador cambia su cálculo, esta prueba lo dice antes de que la página muestre dos cifras.

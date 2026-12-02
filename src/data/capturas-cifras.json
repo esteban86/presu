@@ -1,11 +1,33 @@
 {
-  "_como": "Cifras leídas a ojo de las capturas reales de public/capturas/ (base de demostración, --mes 2026-11 --hoy 2026-11-27), abriendo cada .webp a tamaño completo. Si se vuelven a tomar las capturas, se vuelven a leer y se escriben acá; la prueba capturas-y-momentos.test.js compara los momentos contra esto.",
+  "_como": "Cifras leídas a ojo de las capturas reales de la app (base de demostración, --mes 2026-11 --hoy 2026-11-27), abriendo cada captura a tamaño completo: «Lo que viene» y el Inicio del iPhone, y el Inicio del Mac. Esas capturas son las que van compuestas en las pantallas de las escenas de public/capturas/escenas/ (galeria-1 lleva «Lo que viene» en el iPhone y el Inicio en el Mac). Si se vuelven a tomar, se vuelven a leer y se escriben acá; la prueba capturas-y-momentos.test.js compara los momentos contra esto.",
   "celular-lo-que-viene": [
-    { "nombre": "Arriendo", "dia": 4, "monto": 1450000 },
-    { "nombre": "Internet y celular", "dia": 7, "monto": 125900 },
-    { "nombre": "Energía", "dia": 10, "monto": 157200 },
-    { "nombre": "Acueducto", "dia": 11, "monto": 66500 }
+    {
+      "nombre": "Arriendo",
+      "dia": 4,
+      "monto": 1450000
+    },
+    {
+      "nombre": "Internet y celular",
+      "dia": 7,
+      "monto": 125900
+    },
+    {
+      "nombre": "Energía",
+      "dia": 10,
+      "monto": 157200
+    },
+    {
+      "nombre": "Acueducto",
+      "dia": 11,
+      "monto": 66500
+    }
   ],
-  "escritorio-inicio": { "teQuedan": 712000, "tope": 3260000, "gastadoConTope": 2548000 },
-  "celular-inicio": { "enTodoElMesCompacto": "$4,7M" }
+  "escritorio-inicio": {
+    "teQuedan": 712000,
+    "tope": 3260000,
+    "gastadoConTope": 2548000
+  },
+  "celular-inicio": {
+    "enTodoElMesCompacto": "$4,7M"
+  }
 }
