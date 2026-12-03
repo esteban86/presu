@@ -67,7 +67,8 @@ describe('escenas con las pantallas reales', () => {
     const doc = cargar();
     const hero = heroDe(doc);
     const delHero = new Set(capturasDe(hero));
-    expect(delHero.size, 'el hero sin escena').toBe(1);
+    // Desde el golpe (`ElMesEnUnaFrase`) el hero no lleva escena; si vuelve a llevar, es una y carga de una.
+    expect(delHero.size, 'el hero con más de una escena').toBeLessThanOrEqual(1);
     for (const img of capturasDe(doc)) {
       const src = atributo(img, 'src');
       const { ancho, alto } = dimensionesWebp(src);

@@ -60,6 +60,8 @@ function montosPermitidos(cifras, momentos) {
     // «Te dice cómo vas»: lo que queda de la suma de tus topes. «Lo que viene»: cada pago.
     numeros.push(momentos.ritmo.tope - momentos.ritmo.gastado);
     for (const p of momentos.loQueViene) numeros.push(p.monto);
+    // El golpe del hero: los gastos del mes que llegan como avisos y el marcador ordena.
+    for (const m of momentos.delMes ?? []) numeros.push(m.monto);
   }
   for (const t of cifras.topes) numeros.push(t.gastado, t.tope, Math.abs(t.tope - t.gastado));
   const sumaTopes = cifras.topes.reduce((s, t) => s + t.tope, 0);

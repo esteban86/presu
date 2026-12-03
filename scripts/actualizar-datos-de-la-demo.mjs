@@ -366,6 +366,12 @@ const momentos = {
   ayer: ayer.map(fila),
   ritmo,
   loQueViene,
+  // El golpe del hero: los últimos gastos del mes hasta `hoy`, como llegan (avisos, correos, extractos).
+  delMes: base.movimientos
+    .filter((m) => m.clase === 'real_expense' && m.fecha <= hoy && m.fecha.startsWith(mes))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
+    .slice(0, 24)
+    .map(fila),
 };
 writeFileSync(join(WEB, 'src', 'data', 'momentos.json'), `${JSON.stringify(momentos, null, 2)}\n`);
 console.log(`momentos.json escrito: ${veredicto.status} · ${loQueViene.length} pagos por venir`);

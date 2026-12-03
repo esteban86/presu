@@ -1,0 +1,810 @@
+---
+// ElMesEnUnaFrase.astro — el golpe del hero de la portada (#39).
+//
+// Una sola idea, contada con el scroll a la manera de Apple: la escena queda fija poco (unas 1,8
+// pantallas), todo responde desde el primer píxel, el movimiento sigue al dedo con suavidad y el
+// cuadro final se queda quieto un rato antes de que la página siga:
+//   A · el ruido: tu plata te habla todo el día (avisos por SMS, correos, líneas de extracto), regada;
+//   B · el marcador de Presu cruza la pantalla y cada aviso que toca pierde el ruido y se vuelve
+//       un movimiento limpio, con su categoría;
+//   C · la lista se recoge en UNA frase: el veredicto del mes, con el marcador bajo la cifra;
+//   D · la acción: «quiero saber esto de mi mes» (el formulario llega por el slot `accion`).
+// Cada quien lo lee a su ritmo; subir lo devuelve. Al cargar, los avisos llegan solos (1,3 s): es
+// adorno, no contenido.
+//
+// Las cifras salen de `src/data/momentos.json` (`delMes` y `ritmo.veredicto`), que escribe
+// `scripts/actualizar-datos-de-la-demo.mjs` desde la base de demostración de la app.
+//
+// Sin JavaScript o con «reducir movimiento» se ve quieto el cuadro final (veredicto + acción).
+import momentos from '../../data/momentos.json';
+import afirmaciones from '../../data/afirmaciones.json';
+
+const porId = new Map(afirmaciones.afirmaciones.map((a) => [a.id, a.texto]));
+const t = (id: string) => {
+  const x = porId.get(id);
+  if (!x) throw new Error(`falta la afirmación «${id}»`);
+  return x;
+};
+
+const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const cop = (n: number) => pesos.format(n);
+const miles = (n: number) => new Intl.NumberFormat('es-CO').format(n);
+
+const mesCorto = (f: string) =>
+  `${Number(f.slice(8, 10))} ${new Intl.DateTimeFormat('es-CO', { month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${f}T12:00:00Z`))
+    .replace('.', '')}`;
+const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`;
+
+// Cada movimiento llega como el banco lo manda: la cuenta de ahorros por SMS, la Tarjeta Cóndor
+// por correo, la Tarjeta Ceiba en el extracto. Es solo la forma del ruido; la cifra es la de la base.
+type Forma = 'sms' | 'correo' | 'extracto';
+const formaDe = (cuenta: string): Forma =>
+  cuenta.startsWith('Ahorros') ? 'sms' : cuenta.includes('Ceiba') ? 'extracto' : 'correo';
+
+const filas = momentos.delMes.map((m, i) => ({ ...m, i, forma: formaDe(m.cuenta) }));
+
+const veredicto = momentos.ritmo.veredicto;
+const cifra = veredicto.segmentos.find((s) => 'accent' in s && s.accent)!;
+const numeroDeLaCifra = Number(cifra.text.replace(/[^\d]/g, ''));
+const antes = veredicto.segmentos.slice(0, veredicto.segmentos.indexOf(cifra)).map((s) => s.text).join('');
+const despues = veredicto.segmentos.slice(veredicto.segmentos.indexOf(cifra) + 1).map((s) => s.text).join('');
+const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCase();
+---
+
+<div class="golpe" data-golpe>
+  <div class="golpe__escena">
+    <!-- A · el ruido -->
+    <div class="ruido" aria-hidden="true" data-demo>
+      {
+        filas.map((f) => (
+          <div class={`nota nota--${f.forma}`} data-nota data-i={f.i} style={`--c:${f.color}`}>
+            <div class="nota__flota">
+              <div class="nota__cruda">
+                {f.forma === 'sms' && (
+                  <>
+                    <p class="nota__de"><span class="nota__ic">✉︎</span> Mensajes · {mesCorto(f.fecha)}</p>
+                    <p>{f.banco}: compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} desde tu cuenta de ahorros. Si no la reconoces, comunícate con nosotros.</p>
+                  </>
+                )}
+                {f.forma === 'correo' && (
+                  <>
+                    <p class="nota__de">De: {f.cuenta} · Compra aprobada</p>
+                    <p>Hola. Aprobamos una compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} el {mesCorto(f.fecha)}. Este correo es informativo, no lo respondas.</p>
+                  </>
+                )}
+                {f.forma === 'extracto' && (
+                  <>
+                    <p class="nota__de">Extracto {f.cuenta} · pág. 2</p>
+                    <p class="nota__linea"><span>{ddmm(f.fecha)}</span><span>{f.comercio.toUpperCase()}</span><b class="nota__monto">{miles(f.monto)},00</b></p>
+                  </>
+                )}
+              </div>
+              <div class="nota__limpia">
+                <span class="nota__punto"></span>
+                <span class="nota__que"><b>{f.comercio}</b><small>{f.categoria}</small></span>
+                <span class="nota__cuanto">{cop(f.monto)}</span>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- el trazo del marcador -->
+    <svg class="trazo" data-trazo viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 130 C 180 96, 320 150, 500 112 S 820 84, 1020 104" pathLength="1000" />
+    </svg>
+
+    <!-- B · la cuenta de lo que Presu leyó -->
+    <p class="cuenta" data-cuenta aria-hidden="true">
+      <span><b data-leidos>0</b> de {filas.length} movimientos leídos</span>
+      <span class="cuenta__sep"></span>
+      <span><b>0</b> anotados por ti</span>
+    </p>
+
+    <!-- A · el dolor -->
+    <div class="titular titular--a" data-titular="a">
+      <p class="titular__antes">Tu plata te habla todo el día.</p>
+      <h1>Por mensaje, por correo, en PDF.<br /><span class="titular__duro">Y a fin de mes no sabes cómo vas.</span></h1>
+      <p class="pista" data-pista aria-hidden="true"><span class="pista__raya"></span>Baja para ver cómo</p>
+    </div>
+
+    <!-- B · Presu lo lee -->
+    <div class="titular titular--b" data-titular="b">
+      <h2>Presu lo lee <span class="subraya">por ti.</span></h2>
+      <p data-afirma="promesa">{t('promesa')}</p>
+    </div>
+
+    <!-- C + D · una frase y la acción -->
+    <div class="final" data-final>
+      <p class="final__estado"><span class="final__punto"></span>{estado}</p>
+      <p class="final__frase" data-demo>
+        {antes}<span class="final__cifra"><span data-cifra data-hasta={numeroDeLaCifra}>{cifra.text}</span><i class="final__marca" data-marca></i></span>{despues}
+      </p>
+      <p class="final__eso">Eso es lo que Presu te dice, sin que anotes nada.</p>
+
+      <div class="final__accion" data-form>
+        <p class="final__pide">¿Quieres saber esto de tu mes?</p>
+        <slot name="accion" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .golpe {
+    --verde: var(--presu-emerald, #34d399);
+    position: relative;
+    background:
+      radial-gradient(1200px 700px at 50% 38%, rgba(52, 211, 153, 0.06), transparent 60%),
+      var(--bg-base, #08080a);
+    color: #f4f4f5;
+  }
+  .golpe__escena {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding: 96px 20px 48px;
+  }
+
+  /* ── A · el ruido ─────────────────────────────── */
+  .ruido {
+    position: absolute;
+    inset: 0;
+    display: none; /* sin JS: no hay ruido, solo el cuadro final */
+  }
+  .nota {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 272px;
+    will-change: transform, opacity;
+  }
+  .nota__flota {
+    position: relative;
+  }
+  .nota__cruda,
+  .nota__limpia {
+    font: 500 12.5px/1.45 'Hanken Grotesk', system-ui, sans-serif;
+    border-radius: 16px;
+  }
+  .nota__cruda {
+    padding: 12px 14px;
+    background: rgba(28, 28, 33, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9);
+  }
+  .nota__cruda p {
+    margin: 0;
+  }
+  .nota__cruda b {
+    color: #d4d4d8;
+    font-weight: 600;
+  }
+  .nota__monto {
+    position: relative;
+    white-space: nowrap;
+  }
+  .nota__monto::after {
+    content: '';
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -1px;
+    height: 0.32em;
+    border-radius: 999px;
+    background: var(--presu-emerald, #34d399);
+    opacity: 0.75;
+    mix-blend-mode: normal;
+    z-index: -1;
+    transform: rotate(-1.5deg) scaleX(var(--m, 0));
+    transform-origin: left center;
+  }
+  .nota__cruda p {
+    position: relative;
+    z-index: 0;
+  }
+  .nota__cruda {
+    --tinta: 161 161 170;
+    color: rgb(var(--tinta) / calc(1 - var(--m, 0) * 0.75));
+  }
+  .nota--correo .nota__cruda {
+    --tinta: 82 82 91;
+  }
+  .nota--extracto .nota__cruda {
+    --tinta: 63 63 70;
+  }
+  .cuenta {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(22, 22, 26, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #a1a1aa;
+    font: 500 0.88rem 'Hanken Grotesk', system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .cuenta b {
+    color: var(--presu-emerald, #34d399);
+    font: 700 1rem 'Space Grotesk', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .cuenta__sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #3f3f46;
+  }
+  .nota__de {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: #71717a;
+    margin-bottom: 4px !important;
+  }
+  .nota__ic {
+    color: #a3e635;
+  }
+  .nota--correo .nota__cruda {
+    background: rgba(242, 242, 245, 0.94);
+    border-color: transparent;
+  }
+  .nota--correo .nota__cruda b {
+    color: #18181b;
+  }
+  .nota--correo .nota__de {
+    color: #71717a;
+  }
+  .nota--extracto .nota__cruda {
+    background: #f6f3ea;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+  }
+  .nota--extracto .nota__cruda b {
+    color: #18181b;
+  }
+  .nota__linea {
+    display: flex;
+    gap: 10px;
+  }
+  .nota__linea span:nth-child(2) {
+    flex: 1;
+  }
+
+  .nota__limpia {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: #16161a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    font-size: 14px;
+    color: #f4f4f5;
+  }
+  .nota__punto {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent);
+    flex: none;
+  }
+  .nota__que {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .nota__que small {
+    color: #8b8b93;
+    font-size: 11.5px;
+  }
+  .nota__cuanto {
+    font: 600 14px 'Space Grotesk', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* el trazo */
+  .trazo {
+    position: absolute;
+    left: 0;
+    top: 40%;
+    width: 100%;
+    height: 22%;
+    overflow: visible;
+    pointer-events: none;
+    display: none;
+  }
+  .trazo path {
+    fill: none;
+    stroke: var(--verde);
+    stroke-width: 16;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 9999;
+    stroke-dashoffset: 9999;
+    filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.55));
+  }
+
+  /* ── titulares ─────────────────────────────── */
+  .titular {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(920px, calc(100% - 40px));
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    display: none;
+    z-index: 10;
+  }
+  .titular::before {
+    content: '';
+    position: absolute;
+    inset: -18% -12%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(8, 8, 10, 0.92), rgba(8, 8, 10, 0.6) 60%, transparent);
+  }
+  .titular__antes {
+    font: 500 clamp(1rem, 2.2vw, 1.35rem) 'Hanken Grotesk', system-ui, sans-serif;
+    color: #a1a1aa;
+    margin: 0 0 14px;
+  }
+  .titular h1,
+  .titular h2 {
+    font: 700 clamp(2.3rem, 6.4vw, 5.2rem) / 1.02 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.035em;
+    margin: 0;
+  }
+  .titular__duro {
+    color: #71717a;
+  }
+  .titular--b {
+    top: 15%;
+    transform: translate(-50%, 0);
+  }
+  .titular--b h2 {
+    font-size: clamp(2rem, 5vw, 3.8rem);
+  }
+  .titular--b p {
+    color: #a1a1aa;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    margin: 14px auto 0;
+    max-width: 44ch;
+  }
+  .subraya {
+    position: relative;
+    color: var(--verde);
+  }
+
+  /* ── C + D · el cuadro final (también es el cuadro sin JS) ── */
+  .final {
+    position: relative;
+    width: min(980px, 100%);
+    text-align: center;
+  }
+  .final__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.1);
+    color: var(--verde);
+    font: 600 0.82rem 'Hanken Grotesk', system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    margin: 0 0 26px;
+  }
+  .final__punto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--verde);
+  }
+  .final__frase {
+    font: 600 clamp(2rem, 5.2vw, 4.4rem) / 1.08 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .final__cifra {
+    position: relative;
+    display: inline-block;
+    color: var(--verde);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .final__marca {
+    position: absolute;
+    left: -0.04em;
+    right: -0.04em;
+    bottom: 0.02em;
+    height: 0.13em;
+    border-radius: 999px;
+    background: var(--verde);
+    transform: rotate(-1.4deg);
+    transform-origin: left center;
+    opacity: 0.9;
+  }
+  .final__eso {
+    color: #8b8b93;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    margin: 22px 0 0;
+  }
+  .final__accion {
+    margin: 40px auto 0;
+    max-width: 560px;
+  }
+  .final__pide {
+    display: block;
+    font: 600 1.1rem 'Hanken Grotesk', system-ui, sans-serif;
+    margin-bottom: 12px;
+  }
+  /* sin JS: el dolor arriba, quieto, y debajo la frase y la acción */
+  .golpe:not(.anima) .titular--a {
+    display: block;
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin: 0 auto 64px;
+  }
+  .pista {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 34px;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8b8b93;
+  }
+  .golpe.anima .pista {
+    display: flex;
+  }
+  .pista__raya {
+    position: relative;
+    width: 2px;
+    height: 34px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .pista__raya::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 40%;
+    border-radius: 2px;
+    background: var(--verde);
+    animation: pista 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes pista {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(250%);
+    }
+  }
+
+  /* ── con JS y movimiento: la secuencia ── */
+  /* La sección mide 2,8 pantallas: la escena queda fija 1,8 pantallas de recorrido, justo bajo el
+     encabezado (su alto llega en --nav desde el guion), y se suelta con el cuadro final quieto. */
+  .golpe.anima {
+    height: 280svh;
+  }
+  .golpe.anima .golpe__escena {
+    position: sticky;
+    top: var(--nav, 0px);
+    height: calc(100svh - var(--nav, 0px));
+    min-height: 0;
+    padding: 16px 20px 20px;
+  }
+  .golpe.anima .ruido,
+  .golpe.anima .trazo,
+  .golpe.anima .titular {
+    display: block;
+  }
+  .golpe.anima .cuenta {
+    display: flex;
+  }
+  .golpe.anima .final {
+    z-index: 10;
+  }
+  .golpe.anima [data-titular],
+  .golpe.anima .final > * {
+    opacity: 0;
+  }
+  @media (max-height: 740px) {
+    .final__estado {
+      margin-bottom: 14px;
+    }
+    .final__frase {
+      font-size: clamp(1.7rem, 4.6vw, 3.4rem);
+    }
+    .final__eso {
+      margin-top: 12px;
+    }
+    .final__accion {
+      margin-top: 22px;
+    }
+  }
+  @media (max-width: 720px) {
+    .nota {
+      width: 230px;
+    }
+    .nota:nth-child(n + 15) {
+      display: none;
+    }
+    .golpe.anima {
+      height: 260svh;
+    }
+    .titular::before {
+      inset: -30% -20%;
+      background: radial-gradient(closest-side, rgba(8, 8, 10, 0.97), rgba(8, 8, 10, 0.85) 65%, transparent);
+    }
+  }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-golpe]');
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (raiz && !quieto) {
+    raiz.classList.add('anima');
+    const escena = raiz.querySelector<HTMLElement>('.golpe__escena')!;
+    const notas = [...raiz.querySelectorAll<HTMLElement>('[data-nota]')].filter((n) => getComputedStyle(n).display !== 'none');
+    const trazo = raiz.querySelector<SVGPathElement>('[data-trazo] path')!;
+    const tA = raiz.querySelector<HTMLElement>('[data-titular="a"]')!;
+    const tB = raiz.querySelector<HTMLElement>('[data-titular="b"]')!;
+    const final = raiz.querySelector<HTMLElement>('[data-final]')!;
+    const piezas = [...final.children] as HTMLElement[];
+    const form = raiz.querySelector<HTMLElement>('[data-form]')!;
+    const cifra = raiz.querySelector<HTMLElement>('[data-cifra]')!;
+    const marca = raiz.querySelector<HTMLElement>('[data-marca]')!;
+    const hasta = Number(cifra.dataset.hasta);
+    const cuenta = raiz.querySelector<HTMLElement>('[data-cuenta]')!;
+    const leidos = raiz.querySelector<HTMLElement>('[data-leidos]')!;
+    const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
+    const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+    const tramo = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+    const suave = (x: number) => 1 - Math.pow(1 - x, 3);
+    const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
+
+    // Posiciones al azar, pero siempre las mismas (semilla fija): el ruido no cambia entre visitas.
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646;
+    const base = notas.map(() => ({ x: azar(), y: azar(), r: (azar() - 0.5) * 14, z: Math.floor(azar() * 3) }));
+
+    type Pos = { x0: number; y0: number; r0: number; s0: number; x1: number; y1: number; enLista: boolean; ancho: number; alto: number };
+    let pos: Pos[] = [];
+    let W = 0;
+    let H = 0;
+    let fila = 0;
+    // Largo del trazo en píxeles de pantalla: con `non-scaling-stroke`, Chrome mide el guion en
+    // pantalla e ignora `pathLength`, y en una pantalla ancha asomaba la cola antes de tiempo.
+    let largo = 1000;
+    function medirTrazo() {
+      const ctm = trazo.getScreenCTM();
+      const total = trazo.getTotalLength();
+      if (!ctm || !total) return;
+      let suma = 0;
+      let prev: DOMPoint | null = null;
+      for (let k = 0; k <= 60; k++) {
+        const q = trazo.getPointAtLength((total * k) / 60).matrixTransform(ctm);
+        if (prev) suma += Math.hypot(q.x - prev.x, q.y - prev.y);
+        prev = q;
+      }
+      largo = Math.ceil(suma) + 40;
+      trazo.style.strokeDasharray = `${largo} ${largo}`;
+    }
+
+    function medir() {
+      W = escena.clientWidth;
+      H = escena.clientHeight;
+      const angosto = W < 720;
+      const enLista = angosto ? 6 : 7;
+      const ancho = notas[0].offsetWidth;
+      fila = angosto ? 62 : 66;
+      const anchoFila = Math.min(angosto ? W - 40 : 460, W - 40);
+      const arribaLista = H * (angosto ? 0.4 : 0.33);
+      medirTrazo();
+      pos = notas.map((n, i) => {
+        const b = base[i];
+        const alto = n.offsetHeight;
+        const s0 = [0.82, 0.92, 1][b.z];
+        return {
+          x0: b.x * (W - ancho * 0.6) - ancho * 0.2,
+          y0: b.y * (H - alto * 0.5) - alto * 0.25,
+          r0: b.r,
+          s0,
+          x1: (W - anchoFila) / 2,
+          y1: arribaLista + i * fila,
+          enLista: i < enLista,
+          ancho: anchoFila,
+          alto,
+        };
+      });
+      notas.forEach((n, i) => {
+        n.style.zIndex = String(base[i].z + 1);
+      });
+    }
+
+    function pintar(p: number) {
+
+      // A · el dolor se va con el primer píxel de scroll, mientras el trazo ya arranca
+      tA.style.opacity = String(1 - tramo(p, 0, 0.1));
+      tA.style.transform = `translate(-50%, calc(-50% - ${tramo(p, 0, 0.1) * 40}px))`;
+
+      // el trazo: de izquierda a derecha entre p = 0,03 y 0,40
+      const avance = tramo(p, 0.03, 0.4);
+      trazo.style.strokeDashoffset = String(largo * (1 - avance));
+      trazo.style.opacity = String(1 - tramo(p, 0.42, 0.5));
+      // la punta sigue un poco después del trazo, para que las notas del borde derecho también se ordenen
+      const puntaX = avance * (W + 120) - 60 + tramo(p, 0.4, 0.52) * W * 0.45;
+
+      // B · el titular de Presu, mientras ordena
+      tB.style.opacity = String(tramo(p, 0.16, 0.24) * (1 - tramo(p, 0.54, 0.6)));
+
+      // C · todo se recoge en la frase
+      const recoge = suave(tramo(p, 0.56, 0.68));
+
+      let leidas = 0;
+      notas.forEach((n, i) => {
+        const q = pos[i];
+        // cada nota se ordena cuando la punta del marcador la alcanza
+        // primero el marcador subraya la plata (m), después la nota se ordena (toca)
+        const bruto = clamp((puntaX - (q.x0 + q.ancho * 0.15)) / (W * 0.4));
+        const m = clamp(bruto * 4);
+        const toca = suave(clamp((bruto - 0.25) / 0.75));
+        n.style.setProperty('--m', String(m));
+        if (m >= 1) leidas++;
+        const cara = n.firstElementChild as HTMLElement;
+        const cruda = cara.children[0] as HTMLElement;
+        const limpia = cara.children[1] as HTMLElement;
+
+        // A · al cargar, los avisos van llegando uno tras otro (adorno de 1,3 s, no depende del scroll)
+        const llega = suave(clamp((intro - (i / notas.length) * 0.7) / 0.3));
+
+        let x: number, y: number, rot: number, s: number, o: number;
+        if (q.enLista) {
+          x = lerp(q.x0, q.x1, toca);
+          y = lerp(q.y0, q.y1, toca);
+          rot = lerp(q.r0, 0, toca);
+          s = lerp(q.s0, 1, toca);
+          o = lerp(q.s0 === 1 ? 0.95 : 0.6, 1, toca);
+          n.style.width = `${lerp(n.dataset.w ? Number(n.dataset.w) : n.offsetWidth, q.ancho, toca)}px`;
+        } else {
+          x = q.x0;
+          y = q.y0 - toca * 30;
+          rot = q.r0;
+          s = q.s0;
+          o = (q.s0 === 1 ? 0.95 : 0.6) * (1 - toca);
+        }
+        cruda.style.opacity = String(1 - clamp(toca * 1.8));
+        limpia.style.opacity = String(clamp(toca * 2 - 0.5));
+
+        // C: la lista se va al centro y desaparece
+        if (recoge > 0) {
+          y = lerp(y, H * 0.5 - 20, recoge);
+          x = lerp(x, (W - q.ancho) / 2, recoge);
+          s *= 1 - recoge * 0.35;
+          o *= 1 - recoge;
+        }
+        y += (1 - llega) * 18;
+        n.style.opacity = String(o * llega);
+        n.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`;
+      });
+
+      leidos.textContent = String(leidas);
+      cuenta.style.opacity = String(tramo(p, 0.04, 0.1) * (1 - tramo(p, 0.54, 0.58)));
+
+      // C · la frase y la cifra que rueda
+      const aparece = tramo(p, 0.6, 0.68);
+      piezas.forEach((el, k) => {
+        if (el === form) return;
+        const a = tramo(p, 0.6 + k * 0.025, 0.68 + k * 0.025);
+        el.style.opacity = String(a);
+        el.style.transform = `translateY(${(1 - suave(a)) * 24}px)`;
+      });
+      const rueda = suave(tramo(p, 0.62, 0.74));
+      cifra.textContent = fmt.format(Math.round((hasta * rueda) / 1000) * 1000);
+      marca.style.transform = `rotate(-1.4deg) scaleX(${suave(tramo(p, 0.72, 0.78))})`;
+      final.style.pointerEvents = aparece > 0.5 ? 'auto' : 'none';
+
+      // D · la acción. De 0,84 a 1 el cuadro final se queda quieto: se lee antes de que la página siga.
+      const pide = tramo(p, 0.76, 0.84);
+      form.style.opacity = String(pide);
+      form.style.transform = `translateY(${(1 - suave(pide)) * 20}px)`;
+    }
+
+    // El motor: el scroll fija el objetivo y lo que se pinta lo sigue con suavidad (constante de
+    // ~110 ms), así una rueda a saltos o un dedo rápido no dan tirones. Lo que se pinta nunca se
+    // adelanta al scroll; solo lo alcanza.
+    let navH = 0;
+    let objetivo = 0;
+    let mostrado = 0;
+    let intro = 0;
+    let vivo = false;
+    let antes = 0;
+    const t0 = performance.now();
+
+    function medirNav() {
+      const nav = document.querySelector<HTMLElement>('header, nav');
+      const pos = nav ? getComputedStyle(nav).position : '';
+      navH = nav && (pos === 'sticky' || pos === 'fixed') ? nav.getBoundingClientRect().height : 0;
+      raiz!.style.setProperty('--nav', `${navH}px`);
+    }
+    function leerObjetivo() {
+      const recorrido = raiz!.offsetHeight - escena.offsetHeight;
+      objetivo = recorrido > 0 ? clamp((navH - raiz!.getBoundingClientRect().top) / recorrido) : 0;
+    }
+    function cuadro(ahora: number) {
+      const dt = Math.min(ahora - antes, 100);
+      antes = ahora;
+      intro = Math.max(intro, clamp((ahora - t0) / 1300));
+      mostrado += (objetivo - mostrado) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(objetivo - mostrado) < 0.0004) mostrado = objetivo;
+      pintar(mostrado);
+      if (mostrado !== objetivo || intro < 1) requestAnimationFrame(cuadro);
+      else vivo = false;
+    }
+    function despertar() {
+      leerObjetivo();
+      if (vivo) return;
+      vivo = true;
+      antes = performance.now();
+      requestAnimationFrame(cuadro);
+    }
+    function remedir() {
+      notas.forEach((n) => (n.style.width = ''));
+      medirNav();
+      medir();
+      notas.forEach((n) => (n.dataset.w = String(n.offsetWidth)));
+      leerObjetivo();
+      pintar(mostrado);
+    }
+
+    // Primer cuadro ya. Quien llega con la página ya bajada (volver atrás) ve dónde va, sin intro.
+    medirNav();
+    medir();
+    notas.forEach((n) => (n.dataset.w = String(n.offsetWidth)));
+    leerObjetivo();
+    mostrado = objetivo;
+    if (objetivo > 0.02) intro = 1;
+    pintar(mostrado);
+    despertar();
+
+    window.addEventListener('scroll', despertar, { passive: true });
+    window.addEventListener('resize', () => {
+      remedir();
+      despertar();
+    });
+    // Las medidas dependen de las letras: se vuelven a tomar cuando cargan, como mucho 600 ms.
+    Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 600))]).then(() => {
+      remedir();
+      despertar();
+    });
+  }
+</script>
