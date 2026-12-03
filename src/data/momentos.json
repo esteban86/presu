@@ -300,5 +300,271 @@
       "fecha": "2026-12-11",
       "monto": 66500
     }
+  ],
+  "delMes": [
+    {
+      "id": 702,
+      "fecha": "2026-11-27",
+      "comercio": "Parqueadero",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8500
+    },
+    {
+      "id": 701,
+      "fecha": "2026-11-27",
+      "comercio": "Taxi",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 14600
+    },
+    {
+      "id": 700,
+      "fecha": "2026-11-27",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8400
+    },
+    {
+      "id": 699,
+      "fecha": "2026-11-26",
+      "comercio": "Taxi",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 13400
+    },
+    {
+      "id": 698,
+      "fecha": "2026-11-26",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 4300
+    },
+    {
+      "id": 697,
+      "fecha": "2026-11-26",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 12600
+    },
+    {
+      "id": 696,
+      "fecha": "2026-11-26",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8700
+    },
+    {
+      "id": 695,
+      "fecha": "2026-11-26",
+      "comercio": "Supermercado",
+      "categoria": "Mercado",
+      "color": "#22C55E",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 167900
+    },
+    {
+      "id": 690,
+      "fecha": "2026-11-25",
+      "comercio": "Bar",
+      "categoria": "Entretenimiento",
+      "color": "#EC4899",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 59200
+    },
+    {
+      "id": 689,
+      "fecha": "2026-11-25",
+      "comercio": "Parqueadero",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8000
+    },
+    {
+      "id": 688,
+      "fecha": "2026-11-25",
+      "comercio": "Taxi",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 19900
+    },
+    {
+      "id": 687,
+      "fecha": "2026-11-25",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 4300
+    },
+    {
+      "id": 686,
+      "fecha": "2026-11-25",
+      "comercio": "Tienda de barrio",
+      "categoria": "Mercado",
+      "color": "#22C55E",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 7500
+    },
+    {
+      "id": 685,
+      "fecha": "2026-11-24",
+      "comercio": "Tienda de barrio",
+      "categoria": "Mercado",
+      "color": "#22C55E",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 18200
+    },
+    {
+      "id": 684,
+      "fecha": "2026-11-23",
+      "comercio": "Taxi",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 18400
+    },
+    {
+      "id": 683,
+      "fecha": "2026-11-23",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 12900
+    },
+    {
+      "id": 682,
+      "fecha": "2026-11-23",
+      "comercio": "Restaurante",
+      "categoria": "Restaurantes",
+      "color": "#F97316",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 46600
+    },
+    {
+      "id": 681,
+      "fecha": "2026-11-22",
+      "comercio": "Gasolinera",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 128900
+    },
+    {
+      "id": 680,
+      "fecha": "2026-11-22",
+      "comercio": "Café",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Tarjeta Ceiba",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Ceiba",
+      "monto": 8100
+    },
+    {
+      "id": 679,
+      "fecha": "2026-11-22",
+      "comercio": "Restaurante",
+      "categoria": "Restaurantes",
+      "color": "#F97316",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 32600
+    },
+    {
+      "id": 677,
+      "fecha": "2026-11-21",
+      "comercio": "Ferretería",
+      "categoria": "Ropa y hogar",
+      "color": "#14B8A6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 30300
+    },
+    {
+      "id": 676,
+      "fecha": "2026-11-21",
+      "comercio": "Ferretería",
+      "categoria": "Ropa y hogar",
+      "color": "#14B8A6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 36900
+    },
+    {
+      "id": 675,
+      "fecha": "2026-11-20",
+      "comercio": "Droguería",
+      "categoria": "Salud",
+      "color": "#EF4444",
+      "cuenta": "Tarjeta Ceiba",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Ceiba",
+      "monto": 21900
+    },
+    {
+      "id": 674,
+      "fecha": "2026-11-20",
+      "comercio": "Parqueadero",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8000
+    }
   ]
 }
