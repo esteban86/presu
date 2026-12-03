@@ -60,7 +60,20 @@ const ROTULO =
   `. Abajo, lo que llevas en el mes contra la línea para cerrar en tu tope.`;
 
 // Las donas se llenan una tras otra: cada una adelanta su ciclo un poco (ver el CSS).
-const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
+// Las donas se llenan una tras otra: cada una con sus propios keyframes (sin `animation-delay`, que
+// correría su vuelta a cero fuera del fundido). El cuadro 0 de cada uno es el final (H-02).
+const cssDonas = r.donas
+  .map((_, i) => {
+    const a = 22 + i * 1.3;
+    const sel = `[data-momento='como-vas'].animada .dona-${i}`;
+    return `@keyframes m2-llena-${i} { 0%, 2% { --lleno: 100%; } 2.5%, ${a}% { --lleno: 0%; animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1); } ${a + 8}%, 100% { --lleno: 100%; } }
+@keyframes m2-pct-${i} { 0%, 2% { opacity: 1; } 2.5%, ${a + 5}% { opacity: 0; } ${a + 10}%, 100% { opacity: 1; } }
+@keyframes m2-muesca-${i} { 0%, 2% { opacity: 1; } 2.5%, ${a + 10}% { opacity: 0; } ${a + 14}%, 100% { opacity: 1; } }
+${sel} .dona__arcos { animation: m2-llena-${i} var(--ciclo) linear infinite both; }
+${sel} .dona__pct { animation: m2-pct-${i} var(--ciclo) linear infinite both; }
+${sel} .dona__muesca { animation: m2-muesca-${i} var(--ciclo) linear infinite both; }`;
+  })
+  .join('\n');
 ---
 
 <div class="momento" data-momento="como-vas" data-demo role="img" aria-label={ROTULO}>
@@ -100,12 +113,13 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
         <div class="tarjeta">
           <div class="tarjeta__cabeza">
             <span class="tarjeta__titulo">Presupuestos del mes</span>
-            <span class="tarjeta__total">{cop(sumaGastado)} / {cop(sumaTopes)} <b>{pctTotal}%</b></span>
+            {/* Rotulado (H-04 de la crítica): este total es el de tus topes, no el del mes entero. */}
+            <span class="tarjeta__total">En tus topes: {cop(sumaGastado)} / {cop(sumaTopes)} <b>{pctTotal}%</b></span>
           </div>
           <div class="donas">
             {
               r.donas.map((d, i) => (
-                <div class="dona" style={estiloDona(i)}>
+                <div class={`dona dona-${i}`}>
                   <span class="dona__aro">
                   <svg viewBox="0 0 44 44" class="dona__svg">
                     <circle cx="22" cy="22" r="17" class="dona__pista" pathLength="100" />
@@ -176,6 +190,7 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
       </div>
     </div>
   </Portatil>
+  <Fragment set:html={`<style>${cssDonas}</style>`} />
 </div>
 
 <script>
@@ -596,23 +611,11 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
   .momento.animada .cifra__marca {
     animation: m2-marca var(--ciclo) linear infinite both;
   }
-  .momento.animada .dona__arcos {
-    animation: m2-llena var(--ciclo) linear infinite both;
-    animation-delay: var(--adelanto);
-  }
   /* Sin `@property` el llenado saltaría de vacío a lleno: las donas van llenas desde el principio. */
   :global(.sin-property) .momento .dona__arcos {
     animation: none !important;
     -webkit-mask: none;
     mask: none;
-  }
-  .momento.animada .dona__pct {
-    animation: m2-pct var(--ciclo) linear infinite both;
-    animation-delay: var(--adelanto);
-  }
-  .momento.animada .dona__muesca {
-    animation: m2-muesca var(--ciclo) linear infinite both;
-    animation-delay: var(--adelanto);
   }
   .momento.animada .grafica__para-cerrar {
     animation: m2-dibuja-punteada var(--ciclo) linear infinite both;
@@ -624,33 +627,42 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
   .momento.animada .grafica__eje-hoy {
     animation: m2-hoy var(--ciclo) linear infinite both;
   }
+  /* `!important`: el atajo `animation:` de cada pieza vuelve a poner «running» y le ganaría por
+     especificidad; así la pieza queda quieta hasta que entra a la vista (`.corre`). */
   .momento.animada * {
-    animation-play-state: paused;
+    animation-play-state: paused !important;
   }
   .momento.animada.corre * {
-    animation-play-state: running;
+    animation-play-state: running !important;
   }
 
-  /* Las donas adelantan su ciclo hasta 0,6 s (`--adelanto`): su vuelta a cero cae entre el 94 % y
-     el 100 %, siempre con la pantalla fundida (`m2-app`). 0,4 s veredicto · 1,5 s marcador ·
-     2,2–3,4 s donas · 4,4 s punteada · 5,4 s lo que llevas · 6,8 s hoy · 8,8 s se funde. */
+  /* El cuadro 0 es el final (H-02 de la crítica). Del 1 al 5 % la pantalla se funde, vuelve al
+     principio y se arma: 0,4 s veredicto · 1,5 s marcador · 2,2 s las donas, una tras otra (sus
+     keyframes van en el frontmatter, uno por dona) · 4,4 s punteada · 5,4 s lo que llevas · 6,8 s hoy. */
   @keyframes m2-app {
-    0% {
-      opacity: 0;
-      animation-timing-function: ease-out;
-    }
-    4%,
-    88% {
+    0%,
+    1% {
       opacity: 1;
       animation-timing-function: ease-in;
     }
-    92%,
-    100% {
+    2%,
+    3% {
       opacity: 0;
+      animation-timing-function: ease-out;
+    }
+    5%,
+    100% {
+      opacity: 1;
     }
   }
   @keyframes m2-veredicto {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 1;
+      transform: none;
+    }
+    2.5%,
     4% {
       opacity: 0;
       transform: translateY(0.8em);
@@ -663,7 +675,12 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
     }
   }
   @keyframes m2-marca {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: rotate(-1.2deg) scaleX(1);
+    }
+    2.5%,
     13% {
       transform: rotate(-1.2deg) scaleX(0);
       animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -673,39 +690,13 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
       transform: rotate(-1.2deg) scaleX(1);
     }
   }
-  @keyframes m2-llena {
-    0%,
-    22% {
-      --lleno: 0%;
-      animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
-    }
-    34%,
-    100% {
-      --lleno: 100%;
-    }
-  }
-  @keyframes m2-pct {
-    0%,
-    27% {
-      opacity: 0;
-    }
-    33%,
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes m2-muesca {
-    0%,
-    33% {
-      opacity: 0;
-    }
-    37%,
-    100% {
-      opacity: 1;
-    }
-  }
   @keyframes m2-dibuja-punteada {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+    2.5%,
     42% {
       clip-path: inset(-10% 100% -10% 0);
       animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
@@ -716,7 +707,12 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
     }
   }
   @keyframes m2-dibuja-real {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+    2.5%,
     52% {
       clip-path: inset(-10% 100% -10% 0);
       animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
@@ -727,7 +723,13 @@ const estiloDona = (i: number) => `--adelanto:${-(N - 1 - i) * 0.12}s`;
     }
   }
   @keyframes m2-hoy {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 1;
+      scale: 1;
+    }
+    2.5%,
     66% {
       opacity: 0;
       scale: 0.4;

@@ -143,8 +143,40 @@
       ]
     },
     {
-      "id": "privacidad-texto",
-      "texto": "Tus movimientos viven en tu equipo, salvo lo que tú decidas activar. Si sincronizas el computador y el celular, viajan cifrados de extremo a extremo y en nuestro servidor tus movimientos no se pueden leer. Si enciendes la IA opcional, el texto viaja con tu cédula y tus números de cuenta y de tarjeta tapados.",
+      "id": "privacidad-1",
+      "texto": "Tus movimientos viven en tu equipo, salvo lo que tú decidas activar.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "privacidad-2",
+      "texto": "Si sincronizas el computador y el celular, viajan cifrados de extremo a extremo y en nuestro servidor no se pueden leer.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "privacidad-3",
+      "texto": "Si enciendes la IA opcional, antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta.",
       "prueba": [
         "electron/database/core.ts:717",
         "mobile/src/db/open.ts:122",
@@ -221,7 +253,7 @@
     },
     {
       "id": "faq-seguro",
-      "texto": "En tu equipo. Presu guarda tu base de datos en tu computador o en tu celular, no en un servidor nuestro, salvo lo que tú decidas activar. Si sincronizas los dos, tus movimientos viajan cifrados de extremo a extremo: la llave queda protegida con tu frase de acceso y en nuestro servidor tus movimientos no se pueden leer, ni por nosotros. Si enciendes la IA opcional, el texto viaja con tu cédula y tus números de cuenta y de tarjeta tapados, y las imágenes que eliges, como un pantallazo, van tal cual.",
+      "texto": "En tu equipo. Presu guarda tu base de datos en tu computador o en tu celular, no en un servidor nuestro, salvo lo que tú decidas activar. Si sincronizas los dos, tus movimientos viajan cifrados de extremo a extremo: la llave queda protegida con tu frase de acceso y en nuestro servidor tus movimientos no se pueden leer, ni por nosotros. Si enciendes la IA opcional, antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta; las imágenes que eliges, como un pantallazo, van tal cual.",
       "prueba": [
         "electron/database/core.ts:717",
         "mobile/src/db/open.ts:122",
@@ -250,7 +282,7 @@
     },
     {
       "id": "faq-bancos",
-      "texto": "Cuando importas el PDF de tu extracto, Presu reconoce el banco por su cuenta. Si no reconoce el formato, la IA opcional lo lee con tu cédula y tus números de cuenta y de tarjeta tapados.",
+      "texto": "Cuando importas el PDF de tu extracto, Presu reconoce el banco por su cuenta. Si no reconoce el formato, la IA opcional lo lee: antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta.",
       "prueba": [
         "electron/import/pipeline.ts:378",
         "packages/ingestion/src/pii.ts:17"
@@ -317,6 +349,20 @@
         "packages/core/src/crypto.ts:6",
         "electron/services/ai-provider.ts:54",
         "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "como-lead",
+      "texto": "Tres cosas, en Mac, Windows e iPhone.",
+      "prueba": [
+        "package.json:63",
+        "package.json:109",
+        "mobile/app.json:20"
       ],
       "aparatos": [
         "mac",
