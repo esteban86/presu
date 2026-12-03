@@ -1,12 +1,12 @@
 ---
-// ElMesEnUnaFrase.astro — MAQUETA del golpe del hero (no está en la portada).
+// ElMesEnUnaFrase.astro — el golpe del hero de la portada (#39).
 //
 // Una sola idea, contada con el scroll:
 //   A · el ruido: tu plata te habla todo el día (avisos por SMS, correos, líneas de extracto), regada;
 //   B · el marcador de Presu cruza la pantalla y cada aviso que toca pierde el ruido y se vuelve
 //       un movimiento limpio, con su categoría;
 //   C · la lista se recoge en UNA frase: el veredicto del mes, con el marcador bajo la cifra;
-//   D · la acción: «quiero saber esto de mi mes».
+//   D · la acción: «quiero saber esto de mi mes» (el formulario llega por el slot `accion`).
 // El efecto grande pasa una vez (al bajar), no se repite solo.
 //
 // Las cifras salen de `src/data/momentos.json` (`delMes` y `ritmo.veredicto`), que escribe
@@ -49,10 +49,10 @@ const despues = veredicto.segmentos.slice(veredicto.segmentos.indexOf(cifra) + 1
 const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCase();
 ---
 
-<section class="golpe" data-golpe aria-label="Presu convierte los avisos de tu banco en una frase sobre tu mes">
+<div class="golpe" data-golpe>
   <div class="golpe__escena">
     <!-- A · el ruido -->
-    <div class="ruido" aria-hidden="true">
+    <div class="ruido" aria-hidden="true" data-demo>
       {
         filas.map((f) => (
           <div class={`nota nota--${f.forma}`} data-nota data-i={f.i} style={`--c:${f.color}`}>
@@ -61,19 +61,19 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
                 {f.forma === 'sms' && (
                   <>
                     <p class="nota__de"><span class="nota__ic">✉︎</span> Mensajes · {mesCorto(f.fecha)}</p>
-                    <p>{f.banco}: compra por <b>{cop(f.monto)}</b> en {f.comercio.toUpperCase()} desde tu cuenta de ahorros. Si no la reconoces, comunícate con nosotros.</p>
+                    <p>{f.banco}: compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} desde tu cuenta de ahorros. Si no la reconoces, comunícate con nosotros.</p>
                   </>
                 )}
                 {f.forma === 'correo' && (
                   <>
                     <p class="nota__de">De: {f.cuenta} · Compra aprobada</p>
-                    <p>Hola. Aprobamos una compra por <b>{cop(f.monto)}</b> en {f.comercio.toUpperCase()} el {mesCorto(f.fecha)}. Este correo es informativo, no lo respondas.</p>
+                    <p>Hola. Aprobamos una compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} el {mesCorto(f.fecha)}. Este correo es informativo, no lo respondas.</p>
                   </>
                 )}
                 {f.forma === 'extracto' && (
                   <>
                     <p class="nota__de">Extracto {f.cuenta} · pág. 2</p>
-                    <p class="nota__linea"><span>{ddmm(f.fecha)}</span><span>{f.comercio.toUpperCase()}</span><b>{miles(f.monto)},00</b></p>
+                    <p class="nota__linea"><span>{ddmm(f.fecha)}</span><span>{f.comercio.toUpperCase()}</span><b class="nota__monto">{miles(f.monto)},00</b></p>
                   </>
                 )}
               </div>
@@ -93,38 +93,41 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       <path d="M-20 130 C 180 96, 320 150, 500 112 S 820 84, 1020 104" pathLength="1000" />
     </svg>
 
+    <!-- B · la cuenta de lo que Presu leyó -->
+    <p class="cuenta" data-cuenta aria-hidden="true">
+      <span><b data-leidos>0</b> de {filas.length} movimientos leídos</span>
+      <span class="cuenta__sep"></span>
+      <span><b>0</b> anotados por ti</span>
+    </p>
+
     <!-- A · el dolor -->
     <div class="titular titular--a" data-titular="a">
       <p class="titular__antes">Tu plata te habla todo el día.</p>
-      <h1>Por SMS, por correo, en PDF.<br /><span class="titular__duro">Y a fin de mes no sabes cómo vas.</span></h1>
+      <h1>Por mensaje, por correo, en PDF.<br /><span class="titular__duro">Y a fin de mes no sabes cómo vas.</span></h1>
       <p class="pista" aria-hidden="true">Baja <span>↓</span></p>
     </div>
 
     <!-- B · Presu lo lee -->
     <div class="titular titular--b" data-titular="b" aria-hidden="true">
       <h2>Presu lo lee <span class="subraya">por ti.</span></h2>
-      <p>{t('promesa')}</p>
+      <p data-afirma="promesa">{t('promesa')}</p>
     </div>
 
     <!-- C + D · una frase y la acción -->
     <div class="final" data-final>
       <p class="final__estado"><span class="final__punto"></span>{estado}</p>
-      <p class="final__frase">
+      <p class="final__frase" data-demo>
         {antes}<span class="final__cifra"><span data-cifra data-hasta={numeroDeLaCifra}>{cifra.text}</span><i class="final__marca" data-marca></i></span>{despues}
       </p>
       <p class="final__eso">Eso es lo que Presu te dice, sin que anotes nada.</p>
 
-      <form class="final__form" data-form onsubmit="event.preventDefault()">
-        <label class="final__pide" for="golpe-email">¿Quieres saber esto de tu mes?</label>
-        <div class="final__fila">
-          <input id="golpe-email" type="email" placeholder="tu@correo.com" autocomplete="email" />
-          <button type="submit">Únete a la lista <span aria-hidden="true">→</span></button>
-        </div>
-        <p class="final__nota">{t('llega-aparatos')} · Maqueta: el formulario no envía.</p>
-      </form>
+      <div class="final__accion" data-form>
+        <p class="final__pide">¿Quieres saber esto de tu mes?</p>
+        <slot name="accion" />
+      </div>
     </div>
   </div>
-</section>
+</div>
 
 <style>
   .golpe {
@@ -169,7 +172,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     padding: 12px 14px;
     background: rgba(28, 28, 33, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.07);
-    color: #a1a1aa;
     box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9);
   }
   .nota__cruda p {
@@ -178,6 +180,69 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   .nota__cruda b {
     color: #d4d4d8;
     font-weight: 600;
+  }
+  .nota__monto {
+    position: relative;
+    white-space: nowrap;
+  }
+  .nota__monto::after {
+    content: '';
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -1px;
+    height: 0.32em;
+    border-radius: 999px;
+    background: var(--presu-emerald, #34d399);
+    opacity: 0.75;
+    mix-blend-mode: normal;
+    z-index: -1;
+    transform: rotate(-1.5deg) scaleX(var(--m, 0));
+    transform-origin: left center;
+  }
+  .nota__cruda p {
+    position: relative;
+    z-index: 0;
+  }
+  .nota__cruda {
+    --tinta: 161 161 170;
+    color: rgb(var(--tinta) / calc(1 - var(--m, 0) * 0.75));
+  }
+  .nota--correo .nota__cruda {
+    --tinta: 82 82 91;
+  }
+  .nota--extracto .nota__cruda {
+    --tinta: 63 63 70;
+  }
+  .cuenta {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(22, 22, 26, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #a1a1aa;
+    font: 500 0.88rem 'Hanken Grotesk', system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .cuenta b {
+    color: var(--presu-emerald, #34d399);
+    font: 700 1rem 'Space Grotesk', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .cuenta__sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #3f3f46;
   }
   .nota__de {
     font-size: 10.5px;
@@ -190,7 +255,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   }
   .nota--correo .nota__cruda {
     background: rgba(242, 242, 245, 0.94);
-    color: #52525b;
     border-color: transparent;
   }
   .nota--correo .nota__cruda b {
@@ -201,7 +265,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   }
   .nota--extracto .nota__cruda {
     background: #f6f3ea;
-    color: #3f3f46;
     border-radius: 4px;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 11px;
@@ -397,7 +460,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     font-size: clamp(1rem, 1.6vw, 1.15rem);
     margin: 22px 0 0;
   }
-  .final__form {
+  .final__accion {
     margin: 40px auto 0;
     max-width: 560px;
   }
@@ -406,47 +469,17 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     font: 600 1.1rem 'Hanken Grotesk', system-ui, sans-serif;
     margin-bottom: 12px;
   }
-  .final__fila {
-    display: flex;
-    gap: 8px;
-    padding: 6px;
-    border-radius: 999px;
-    background: #16161a;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  /* sin JS: el dolor arriba, quieto, y debajo la frase y la acción */
+  .golpe:not(.anima) .titular--a {
+    display: block;
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin: 0 auto 64px;
   }
-  .final__fila input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 1rem;
-    padding: 0 16px;
-    outline: none;
-  }
-  .final__fila button {
-    border: 0;
-    border-radius: 999px;
-    background: var(--verde);
-    color: var(--presu-emerald-ink, #08231a);
-    font: 700 1rem 'Hanken Grotesk', system-ui, sans-serif;
-    padding: 14px 22px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .final__nota {
-    color: #71717a;
-    font-size: 0.8rem;
-    margin: 12px 0 0;
-  }
-  @media (max-width: 560px) {
-    .final__fila {
-      flex-direction: column;
-      border-radius: 20px;
-    }
-    .final__fila input {
-      padding: 12px 14px;
-    }
+  .golpe:not(.anima) .pista {
+    display: none;
   }
 
   /* ── con JS y movimiento: la secuencia ── */
@@ -464,17 +497,35 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   .golpe.anima .titular {
     display: block;
   }
+  .golpe.anima .cuenta {
+    display: flex;
+  }
   .golpe.anima .final {
     z-index: 10;
     position: absolute;
     left: 50%;
-    top: 50%;
+    /* medio de lo que queda bajo el encabezado fijo (64 px) */
+    top: calc(50% + 32px);
     transform: translate(-50%, -50%);
     width: min(980px, calc(100% - 40px));
   }
   .golpe.anima [data-titular],
   .golpe.anima .final > * {
     opacity: 0;
+  }
+  @media (max-height: 740px) {
+    .final__estado {
+      margin-bottom: 14px;
+    }
+    .final__frase {
+      font-size: clamp(1.7rem, 4.6vw, 3.4rem);
+    }
+    .final__eso {
+      margin-top: 12px;
+    }
+    .final__accion {
+      margin-top: 22px;
+    }
   }
   @media (max-width: 720px) {
     .nota {
@@ -510,6 +561,8 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     const cifra = raiz.querySelector<HTMLElement>('[data-cifra]')!;
     const marca = raiz.querySelector<HTMLElement>('[data-marca]')!;
     const hasta = Number(cifra.dataset.hasta);
+    const cuenta = raiz.querySelector<HTMLElement>('[data-cuenta]')!;
+    const leidos = raiz.querySelector<HTMLElement>('[data-leidos]')!;
     const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
     const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -536,7 +589,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       const ancho = notas[0].offsetWidth;
       fila = angosto ? 62 : 66;
       const anchoFila = Math.min(angosto ? W - 40 : 460, W - 40);
-      const arribaLista = H * (angosto ? 0.4 : 0.38);
+      const arribaLista = H * (angosto ? 0.4 : 0.33);
       pos = notas.map((n, i) => {
         const b = base[i];
         const alto = n.offsetHeight;
@@ -574,7 +627,8 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       const avance = tramo(p, 0.18, 0.42);
       trazo.style.strokeDashoffset = String(1000 * (1 - avance));
       trazo.style.opacity = String(1 - tramo(p, 0.44, 0.52));
-      const puntaX = avance * (W + 120) - 60;
+      // la punta sigue un poco después del trazo, para que las notas del borde derecho también se ordenen
+      const puntaX = avance * (W + 120) - 60 + tramo(p, 0.42, 0.54) * W * 0.45;
 
       // B · el titular de Presu, mientras ordena
       tB.style.opacity = String(tramo(p, 0.3, 0.38) * (1 - tramo(p, 0.56, 0.62)));
@@ -582,10 +636,16 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       // C · todo se recoge en la frase
       const recoge = suave(tramo(p, 0.58, 0.7));
 
+      let leidas = 0;
       notas.forEach((n, i) => {
         const q = pos[i];
         // cada nota se ordena cuando la punta del marcador la alcanza
-        const toca = suave(clamp((puntaX - (q.x0 + q.ancho * 0.15)) / (W * 0.32)));
+        // primero el marcador subraya la plata (m), después la nota se ordena (toca)
+        const bruto = clamp((puntaX - (q.x0 + q.ancho * 0.15)) / (W * 0.4));
+        const m = clamp(bruto * 4);
+        const toca = suave(clamp((bruto - 0.25) / 0.75));
+        n.style.setProperty('--m', String(m));
+        if (m >= 1) leidas++;
         const cara = n.firstElementChild as HTMLElement;
         const cruda = cara.children[0] as HTMLElement;
         const limpia = cara.children[1] as HTMLElement;
@@ -618,6 +678,9 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
         n.style.opacity = String(o);
         n.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`;
       });
+
+      leidos.textContent = String(leidas);
+      cuenta.style.opacity = String(tramo(p, 0.2, 0.26) * (1 - tramo(p, 0.56, 0.6)));
 
       // C · la frase y la cifra que rueda
       const aparece = tramo(p, 0.64, 0.72);

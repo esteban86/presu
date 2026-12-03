@@ -168,7 +168,9 @@ describe('el hero es el dolor (§6.1)', () => {
     const captura = enHero.filter(
       ({ n }) => n.tagName === 'img' && (atributo(n, 'src') ?? '').startsWith('/capturas/'),
     );
-    expect(video.length + captura.length, 'el hero no muestra nada de la app').toBeGreaterThan(0);
+    // O el golpe: el veredicto del mes de la app, con las cifras de la base de demostración.
+    const golpe = enHero.filter(({ n }) => atributo(n, 'data-golpe') !== undefined);
+    expect(video.length + captura.length + golpe.length, 'el hero no muestra nada de la app').toBeGreaterThan(0);
     for (const { n } of captura) {
       expect(atributo(n, 'loading'), 'la captura del hero carga de una').toBe('eager');
       expect(atributo(n, 'fetchpriority')).toBe('high');

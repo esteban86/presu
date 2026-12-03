@@ -22,6 +22,7 @@ import MomentoEntraSolo from '../components/momentos/MomentoEntraSolo.astro';
 import MomentoComoVas from '../components/momentos/MomentoComoVas.astro';
 import MomentoQueViene from '../components/momentos/MomentoQueViene.astro';
 import Galeria from '../components/galeria/Galeria.astro';
+import ElMesEnUnaFrase from '../components/golpe/ElMesEnUnaFrase.astro';
 import { dimensionesWebp } from '../lib/dimensiones-webp.js';
 import homeJsonLd from '../data/home-jsonld.json';
 import afirmaciones from '../data/afirmaciones.json';
@@ -31,7 +32,8 @@ const escena = (src: string) => {
   const { ancho, alto } = dimensionesWebp(src);
   return { src, width: ancho, height: alto };
 };
-const escenaDelHero = escena('/capturas/escenas/hero-1-mano-sala.webp');
+// La mano con el iPhone: antes era el hero; desde el golpe acompaña al cierre.
+const escenaDelCierre = escena('/capturas/escenas/hero-1-mano-sala.webp');
 const escenaDelDolor = escena('/capturas/escenas/hero-2-mesa-cafe.webp');
 
 // Turnstile: solo se renderiza si hay site key (build-time). Sin ella, el widget
@@ -132,18 +134,13 @@ const jsonLd = {
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 
-  <!-- ══════════════════ 1 · HERO: el dolor, la promesa, el video y la lista ══════════════════ -->
-  <section class="hero">
-    <div class="hero-glow hero-glow--emerald" aria-hidden="true"></div>
-    <div class="hero-glow hero-glow--indigo" aria-hidden="true"></div>
-
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <span class="pill-badge"><span class="ping"></span> Lista de espera abierta</span>
-        <h1>¿Llega fin de mes y no sabes en qué se te <span class="mark">fue la plata</span>?</h1>
-        <p class="pitch" data-afirma="promesa">{t('promesa')}</p>
-        <p class="sub" data-afirma="llega-aparatos">{t('llega-aparatos')}</p>
-
+  <!-- ══════════════════ 1 · HERO: el mes en una frase ══════════════════ -->
+  <!-- El golpe (`ElMesEnUnaFrase`): el ruido de avisos, el marcador que los ordena y el veredicto
+       del mes. La acción es el mismo formulario de siempre (contrato de DOM de los scripts de la
+       lista: #hero-form + #hero-email + #hero-err + #hero-ok, .proof .count). -->
+  <section class="hero hero--golpe">
+    <ElMesEnUnaFrase>
+      <div slot="accion" class="hero-accion">
         <form id="hero-form" class="capture" novalidate>
           <div class="capture-row">
             <input type="email" id="hero-email" name="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Tu correo" required />
@@ -169,27 +166,9 @@ const jsonLd = {
           <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la lista</span>
         </div>
         {TURNSTILE_SITE_KEY && <div id="ts-hero" class="cf-turnstile ts-widget" data-sitekey={TURNSTILE_SITE_KEY} data-size="flexible" data-appearance="interaction-only"></div>}
+        <p class="sub" data-afirma="llega-aparatos">{t('llega-aparatos')}</p>
       </div>
-
-      <!-- Derecha: la captura real del Inicio en un iPhone (Tarea 9 la reemplaza por `Vsl`). -->
-      <div class="hero-viz">
-        <div class="hero-shot-glow" aria-hidden="true"></div>
-        {/* Tarea 9: el video (`Vsl`) reemplaza esta escena. Mientras tanto, una mano con el iPhone y
-            Presu en la pantalla, cargada de una: está arriba del pliegue y es lo primero que se ve.
-            🔴 El fondo es de IA y la pantalla es la CAPTURA REAL compuesta encima (ver `Galeria.astro`). */}
-        <figure class="hero-escena">
-          <img
-            src={escenaDelHero.src}
-            width={escenaDelHero.width}
-            height={escenaDelHero.height}
-            alt="Una mano sostiene un iPhone en una sala al anochecer, con la ciudad iluminada detrás. En la pantalla, el Inicio de Presu con datos de ejemplo."
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </figure>
-      </div>
-    </div>
+    </ElMesEnUnaFrase>
   </section>
 
   <!-- ══════════════════ 2 · EL DOLOR ══════════════════ -->
@@ -337,6 +316,17 @@ const jsonLd = {
         <p>Te escribimos primero cuando abramos. Tu plata, clara —muy pronto.</p>
       </div>
     </div>
+
+    <figure class="cierre-escena reveal">
+      <img
+        src={escenaDelCierre.src}
+        width={escenaDelCierre.width}
+        height={escenaDelCierre.height}
+        alt="Una mano sostiene un iPhone en una sala al anochecer, con la ciudad iluminada detrás. En la pantalla, el Inicio de Presu con datos de ejemplo."
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
   </Section>
 
   <!-- ══════════════ ENCUESTA POST-REGISTRO (modal, oculto por defecto) ══════════════ -->
@@ -383,7 +373,42 @@ const jsonLd = {
 </style>
 
 <style>
-  /* ───────────────── HERO ───────────────── */
+  /* ───────────────── HERO: el golpe ───────────────── */
+  /* Sin padding ni overflow: el golpe usa position: sticky, que un overflow oculto rompe. */
+  .hero.hero--golpe {
+    padding: 0;
+    overflow: visible;
+  }
+  .hero-accion {
+    text-align: left;
+  }
+  .hero-accion .capture,
+  .hero-accion .capture-ok,
+  .hero-accion .proof {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-accion .sub {
+    margin: var(--space-4) 0 0;
+    text-align: center;
+    font-size: var(--text-caption);
+    color: var(--text-tertiary);
+  }
+  .cierre-escena {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: var(--space-12) auto 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+  .cierre-escena img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ───────────────── HERO (anterior; sus clases siguen en uso por la lista) ───────────────── */
   .hero {
     position: relative;
     overflow: hidden;
