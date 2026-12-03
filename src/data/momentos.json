@@ -1,0 +1,304 @@
+{
+  "_origen": "node scripts/actualizar-datos-de-la-demo.mjs --app <repo de la app> --mes 2026-11 --hoy 2026-11-27: la MISMA base que cifras-de-la-demo.json.",
+  "mes": "2026-11",
+  "hoy": "2026-11-27",
+  "diaDeLaEscena": "2026-11-27",
+  "llega": {
+    "id": 701,
+    "fecha": "2026-11-27",
+    "comercio": "Taxi",
+    "categoria": "Transporte",
+    "color": "#3B82F6",
+    "cuenta": "Ahorros Banco Andino",
+    "tipoDeCuenta": "bank_account",
+    "banco": "Banco Andino",
+    "monto": 14600
+  },
+  "hoyAntes": [
+    {
+      "id": 702,
+      "fecha": "2026-11-27",
+      "comercio": "Parqueadero",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8500
+    },
+    {
+      "id": 700,
+      "fecha": "2026-11-27",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 8400
+    }
+  ],
+  "ayer": [
+    {
+      "id": 699,
+      "fecha": "2026-11-26",
+      "comercio": "Taxi",
+      "categoria": "Transporte",
+      "color": "#3B82F6",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 13400
+    },
+    {
+      "id": 698,
+      "fecha": "2026-11-26",
+      "comercio": "Panadería",
+      "categoria": "Café y antojos",
+      "color": "#A16207",
+      "cuenta": "Ahorros Banco Andino",
+      "tipoDeCuenta": "bank_account",
+      "banco": "Banco Andino",
+      "monto": 4300
+    },
+    {
+      "id": 695,
+      "fecha": "2026-11-26",
+      "comercio": "Supermercado",
+      "categoria": "Mercado",
+      "color": "#22C55E",
+      "cuenta": "Tarjeta Cóndor",
+      "tipoDeCuenta": "credit_card",
+      "banco": "Banco Andino",
+      "monto": 167900
+    }
+  ],
+  "ritmo": {
+    "dia": 27,
+    "diasDelMes": 30,
+    "tope": 3260000,
+    "gastado": 2548000,
+    "veredicto": {
+      "estado": "VAS BIEN ESTE MES",
+      "tono": "positive",
+      "segmentos": [
+        {
+          "text": "Te quedan "
+        },
+        {
+          "text": "$ 712.000",
+          "accent": true
+        },
+        {
+          "text": " de tu tope, y vas en lo justo para cerrar en él."
+        }
+      ]
+    },
+    "lleva": [
+      39300,
+      28200,
+      51200,
+      96500,
+      271000,
+      730100,
+      753600,
+      797400,
+      797400,
+      820900,
+      880300,
+      955400,
+      1200100,
+      1214300,
+      1280300,
+      1322000,
+      1357800,
+      1516400,
+      1649700,
+      1877800,
+      1945000,
+      2114600,
+      2192500,
+      2210700,
+      2309600,
+      2516500,
+      2548000
+    ],
+    "paraCerrarEnTuTope": [
+      81232,
+      130696,
+      224297,
+      326331,
+      458777,
+      738641,
+      804565,
+      958965,
+      1140087,
+      1187177,
+      1236315,
+      1359090,
+      1598818,
+      1657485,
+      1718483,
+      1874087,
+      1992216,
+      2077445,
+      2198470,
+      2335712,
+      2403606,
+      2477046,
+      2578068,
+      2652125,
+      2781177,
+      2888084,
+      2967992,
+      3077986,
+      3153635,
+      3260000
+    ],
+    "esperadoHoy": 2967992,
+    "donas": [
+      {
+        "categoria": "Mercado",
+        "color": "#22C55E",
+        "gastado": 1005700,
+        "tope": 1200000,
+        "pct": 84,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.8381
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.8381,
+            "hasta": 0.9221
+          }
+        ],
+        "muesca": 0.9221
+      },
+      {
+        "categoria": "Restaurantes",
+        "color": "#F97316",
+        "gastado": 449400,
+        "tope": 600000,
+        "pct": 75,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.749
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.749,
+            "hasta": 0.9054
+          }
+        ],
+        "muesca": 0.9054
+      },
+      {
+        "categoria": "Transporte",
+        "color": "#3B82F6",
+        "gastado": 576100,
+        "tope": 650000,
+        "pct": 89,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.8863
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.8863,
+            "hasta": 0.9092
+          }
+        ],
+        "muesca": 0.9092
+      },
+      {
+        "categoria": "Café y antojos",
+        "color": "#A16207",
+        "gastado": 188900,
+        "tope": 260000,
+        "pct": 73,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.7265
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.7265,
+            "hasta": 0.9099
+          }
+        ],
+        "muesca": 0.9099
+      },
+      {
+        "categoria": "Entretenimiento",
+        "color": "#EC4899",
+        "gastado": 163800,
+        "tope": 250000,
+        "pct": 66,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.6552
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.6552,
+            "hasta": 0.9502
+          }
+        ],
+        "muesca": 0.9502
+      },
+      {
+        "categoria": "Ropa y hogar",
+        "color": "#14B8A6",
+        "gastado": 164100,
+        "tope": 300000,
+        "pct": 55,
+        "tramos": [
+          {
+            "tipo": "hecho",
+            "desde": 0,
+            "hasta": 0.547
+          },
+          {
+            "tipo": "falta",
+            "desde": 0.547,
+            "hasta": 0.8593
+          }
+        ],
+        "muesca": 0.8593
+      }
+    ]
+  },
+  "loQueViene": [
+    {
+      "nombre": "Arriendo",
+      "fecha": "2026-12-04",
+      "monto": 1450000
+    },
+    {
+      "nombre": "Internet y celular",
+      "fecha": "2026-12-07",
+      "monto": 125900
+    },
+    {
+      "nombre": "Energía",
+      "fecha": "2026-12-10",
+      "monto": 157200
+    },
+    {
+      "nombre": "Acueducto",
+      "fecha": "2026-12-11",
+      "monto": 66500
+    }
+  ]
+}

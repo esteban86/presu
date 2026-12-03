@@ -1,0 +1,374 @@
+{
+  "sha": "759bac9c0715db03e62507ff889251b4d56b7039",
+  "afirmaciones": [
+    {
+      "id": "promesa",
+      "texto": "Lo configuras una vez y tus movimientos entran solos. Sabes cómo vas este mes y qué viene.",
+      "prueba": [
+        "mobile/src/notificaciones/entran-solos-encendido.ts:6",
+        "mobile/src/correo/lectura-automatica.ts:219",
+        "packages/core/src/budget-pace.ts:504",
+        "mobile/app/lo-que-viene.tsx:2"
+      ],
+      "aparatos": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "llega-aparatos",
+      "texto": "Presu llega a Mac, Windows e iPhone al mismo tiempo.",
+      "prueba": [
+        "package.json:63",
+        "package.json:109",
+        "mobile/app.json:20"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "entra-correo",
+      "texto": "Conectas tu correo una vez y Presu lee los avisos de tu banco y los extractos que te llegan.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "electron/services/gmail-statement-sync.ts:380",
+        "mobile/src/correo/lectura-automatica.ts:219"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "entra-sms",
+      "texto": "En iPhone, lo configuras una vez y los SMS de tu banco entran solos.",
+      "prueba": [
+        "mobile/src/notificaciones/GuiaDeAtajos.tsx:29",
+        "mobile/src/notificaciones/entran-solos-encendido.ts:6"
+      ],
+      "aparatos": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "entra-extracto",
+      "texto": "¿No quieres conectar el correo? Arrastras el PDF del extracto y Presu lo lee.",
+      "prueba": [
+        "src/components/import/ImportsModule.tsx:46",
+        "packages/core/src/lectores-de-banco.ts:4300"
+      ],
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "ordena-categorias",
+      "texto": "Categoriza tus movimientos solo.",
+      "prueba": "electron/ml/categorizer.ts:156",
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "ordena-fijos",
+      "texto": "Reconoce lo que se repite cada mes, como el arriendo y los servicios.",
+      "prueba": [
+        "electron/database/stats.ts:284",
+        "src/components/analytics/SubscriptionsSection.tsx:210"
+      ],
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "ordena-topes",
+      "texto": "Te propone topes por categoría a partir de lo que sueles gastar.",
+      "prueba": [
+        "src/components/recorrido/Topes.tsx:23",
+        "src/shared/recorrido-del-escritorio.ts:13"
+      ],
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "vas-tope",
+      "texto": "Ves cuánto llevas contra tu tope y, a este paso, cómo cierras el mes.",
+      "prueba": [
+        "packages/core/src/budget-pace.ts:504",
+        "src/components/budgets/BudgetCard.tsx:271",
+        "packages/core/src/frase-de-ritmo.ts:153"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "vas-viene",
+      "texto": "En el iPhone ves lo que viene: lo que vence de tus tarjetas y lo que se repite cada mes.",
+      "prueba": [
+        "mobile/app/lo-que-viene.tsx:2",
+        "mobile/src/lib/caja-encendida.ts:12"
+      ],
+      "aparatos": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "vas-mes-pasado",
+      "texto": "Y comparas cada mes contra el anterior.",
+      "prueba": "src/components/dashboard/StatCard.tsx:188",
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "privacidad-titulo",
+      "texto": "Solo tú tienes la llave.",
+      "prueba": "packages/core/src/crypto.ts:6",
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "privacidad-1",
+      "texto": "Tus movimientos viven en tu equipo, salvo lo que tú decidas activar.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "privacidad-2",
+      "texto": "Si sincronizas el computador y el celular, viajan cifrados de extremo a extremo y en nuestro servidor no se pueden leer.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "privacidad-3",
+      "texto": "Si enciendes la IA opcional, antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "pill-sin-clave",
+      "texto": "Sin la clave de tu banco",
+      "prueba": [
+        "src/components/import/ImportsModule.tsx:46",
+        "electron/services/gmail-email-sync.ts:22"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "pill-e2e",
+      "texto": "Sincronización cifrada de extremo a extremo",
+      "prueba": "packages/core/src/crypto.ts:6",
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "pill-cuenta",
+      "texto": "Tu cuenta es solo tu correo",
+      "prueba": "src/shared/license.ts:126",
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "familia-texto",
+      "texto": "Con Familia armas un espacio con la gente de tu casa, y cada uno elige qué comparte. Lo compartido viaja cifrado de extremo a extremo.",
+      "prueba": [
+        "mobile/app/familia.tsx:229",
+        "packages/core/src/familia/registro.ts:2",
+        "src/shared/familia.ts:7"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "faq-anotar",
+      "texto": "No. Presu lee tus movimientos del correo y de tus extractos y, en iPhone, de los SMS de tu banco: lo configuras una vez. Solo anotas lo que no deja rastro, como el efectivo.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "mobile/src/notificaciones/GuiaDeAtajos.tsx:29",
+        "mobile/app/agregar/index.tsx:193"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "faq-seguro",
+      "texto": "En tu equipo. Presu guarda tu base de datos en tu computador o en tu celular, no en un servidor nuestro, salvo lo que tú decidas activar. Si sincronizas los dos, tus movimientos viajan cifrados de extremo a extremo: la llave queda protegida con tu frase de acceso y en nuestro servidor tus movimientos no se pueden leer, ni por nosotros. Si enciendes la IA opcional, antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta; las imágenes que eliges, como un pantallazo, van tal cual.",
+      "prueba": [
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "electron/services/screenshot-extractor.ts:193",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "faq-clave",
+      "texto": "No. Presu no se conecta a tu banca en línea ni te pide usuario o clave. Lee lo que tu banco ya te manda: los avisos y extractos de tu correo, o el PDF que importas.",
+      "prueba": [
+        "src/components/import/ImportsModule.tsx:46",
+        "electron/services/gmail-email-sync.ts:22"
+      ],
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "faq-bancos",
+      "texto": "Cuando importas el PDF de tu extracto, Presu reconoce el banco por su cuenta. Si no reconoce el formato, la IA opcional lo lee: antes de enviar el texto, Presu tapa tu cédula y tus números de cuenta y de tarjeta.",
+      "prueba": [
+        "electron/import/pipeline.ts:378",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "faq-aparatos",
+      "texto": "Presu llega a Mac, Windows e iPhone al mismo tiempo. Si usas el computador y el celular, se sincronizan cifrados de extremo a extremo.",
+      "prueba": [
+        "package.json:63",
+        "package.json:109",
+        "mobile/app.json:20",
+        "packages/core/src/crypto.ts:6"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "form-aparatos",
+      "texto": "Mac, Windows e iPhone",
+      "prueba": [
+        "package.json:63",
+        "package.json:109",
+        "mobile/app.json:20"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "meta-descripcion",
+      "texto": "¿Llega fin de mes y no sabes en qué se te fue la plata? Presu lee los movimientos de tu correo y tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Únete a la lista de espera.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "electron/services/gmail-statement-sync.ts:380",
+        "mobile/src/correo/lectura-automatica.ts:219",
+        "packages/core/src/budget-pace.ts:504"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "jsonld-descripcion",
+      "texto": "Presu lee los movimientos de tu correo y de tus extractos, los ordena solo y te dice cómo vas este mes. Llega a Mac, Windows e iPhone al mismo tiempo. Tus datos viven en tu equipo, salvo lo que tú actives, y la sincronización va cifrada de extremo a extremo.",
+      "prueba": [
+        "electron/services/gmail-email-sync.ts:22",
+        "electron/services/gmail-statement-sync.ts:380",
+        "mobile/src/correo/lectura-automatica.ts:219",
+        "packages/core/src/budget-pace.ts:504",
+        "electron/database/core.ts:717",
+        "mobile/src/db/open.ts:122",
+        "packages/core/src/crypto.ts:6",
+        "electron/services/ai-provider.ts:54",
+        "packages/ingestion/src/pii.ts:17"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    },
+    {
+      "id": "como-lead",
+      "texto": "Tres cosas, en Mac, Windows e iPhone.",
+      "prueba": [
+        "package.json:63",
+        "package.json:109",
+        "mobile/app.json:20"
+      ],
+      "aparatos": [
+        "mac",
+        "windows",
+        "iphone"
+      ]
+    }
+  ]
+}

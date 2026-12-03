@@ -63,7 +63,7 @@
 
   --text-primary:   #F4F4F3;   /* 16:1 on bg */
   --text-secondary: #A1A1A6;   /* 6.8:1 */
-  --text-tertiary:  #6B6B72;   /* 3.4:1 · metadata only */
+  --text-tertiary:  #8E8E96;   /* ≥4.5:1 sobre el fondo y las tarjetas (WCAG AA) */
   --text-on-accent: #08231A;   /* on emerald */
 
   /* tinted fills (accent washes used behind icons / soft chips) */
@@ -104,7 +104,7 @@
 
   --text-primary:   #18181B;   /* 15.8:1 */
   --text-secondary: #5C5C63;   /* 6.4:1 */
-  --text-tertiary:  #9A9AA1;
+  --text-tertiary:  #6B6B72;   /* ≥4.5:1 sobre el papel (WCAG AA) */
   --text-on-accent: #08231A;
 
   /* in light mode the accent steps a touch deeper for contrast */

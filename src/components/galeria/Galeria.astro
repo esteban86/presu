@@ -1,0 +1,220 @@
+---
+// Galeria.astro — «Así se ve Presu»: cuatro escenas de escritorio con Presu en el Mac y en el iPhone.
+//
+// 🔴 Las escenas son FONDOS hechos con IA (OpenRouter, modelo de imágenes de OpenAI) con pantallas
+// en verde croma, y encima, compuestas a mano, las CAPTURAS REALES de la app con la base de
+// demostración (registro en el scratchpad de la sesión: ia-imagenes/registro.md, composite_v2.py).
+// La interfaz que se ve NO la dibujó la IA: si cambia la app, se vuelven a componer las capturas
+// nuevas sobre los mismos fondos. No se le pide a la IA que redibuje pantallas de Presu.
+//
+// - Una imagen grande (16:9) y, debajo, pestañas con lo que muestra el Mac en cada escena. A la
+//   vista y sin «reducir movimiento», cambia sola cada 5 s con un fundido (`galeria.ts`); al tocar
+//   una pestaña deja de avanzar sola.
+// - Cada `<img>` lleva `alt` en español que dice la escena y la pantalla, sin cifras; `width` y
+//   `height` del archivo, y carga perezosa (la galería va lejos del pliegue).
+import { dimensionesWebp } from '../../lib/dimensiones-webp.js';
+
+const img = (src: string) => {
+  const { ancho, alto } = dimensionesWebp(src);
+  return { src, width: ancho, height: alto };
+};
+
+const escenas = [
+  {
+    nombre: 'Inicio',
+    imagen: img('/capturas/escenas/galeria-1-escritorio-frente.webp'),
+    alt: 'Un escritorio con un MacBook y un iPhone en su base. El Mac muestra el Inicio de Presu con el veredicto del mes y tus topes; el iPhone, Lo que viene. Pantallas de Presu con datos de ejemplo.',
+  },
+  {
+    nombre: 'Una categoría',
+    imagen: img('/capturas/escenas/galeria-2-escritorio-angulo.webp'),
+    alt: 'Un MacBook y un iPhone sobre un escritorio oscuro. El Mac muestra Categorías de Presu con el cajón de Mercado abierto y su ritmo del mes. Pantallas de Presu con datos de ejemplo.',
+  },
+  {
+    nombre: 'Categorías',
+    imagen: img('/capturas/escenas/galeria-4-escritorio-arriba.webp'),
+    alt: 'Un MacBook visto desde arriba, junto a un café y un iPhone. El Mac muestra las tarjetas de Categorías de Presu, cada una con lo que llevas y su tope. Pantallas de Presu con datos de ejemplo.',
+  },
+  {
+    nombre: 'Con el iPhone',
+    imagen: img('/capturas/escenas/galeria-3-escritorio-cerca.webp'),
+    alt: 'Un MacBook y un iPhone de cerca, con luz verde de fondo. Los dos muestran el Inicio de Presu: el Mac con el veredicto del mes y el iPhone con lo que llevas en tu día a día. Pantallas de Presu con datos de ejemplo.',
+  },
+];
+---
+
+<div class="galeria" data-galeria>
+  <div class="escenario">
+    {
+      escenas.map((e, i) => (
+        <figure
+          class="escena"
+          id={`galeria-pantalla-${i}`}
+          role="tabpanel"
+          aria-labelledby={`galeria-pestana-${i}`}
+          data-pantalla={i}
+          data-activa={i === 0 ? '' : undefined}
+          aria-hidden={i === 0 ? undefined : 'true'}
+        >
+          <img
+            src={e.imagen.src}
+            width={e.imagen.width}
+            height={e.imagen.height}
+            alt={e.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      ))
+    }
+  </div>
+  <div class="pestanas" role="tablist" aria-label="Escenas de Presu en el Mac y el iPhone">
+    {
+      escenas.map((e, i) => (
+        <button
+          type="button"
+          class="pestana"
+          role="tab"
+          id={`galeria-pestana-${i}`}
+          aria-controls={`galeria-pantalla-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          data-pantalla-boton={i}
+        >
+          {e.nombre}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import './galeria';
+</script>
+
+<style>
+  .galeria {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  /* La imagen grande, con un borde que se funde en el fondo de la página en vez de un rectángulo pegado. */
+  .escenario {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: #08080a;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 40px 90px -40px rgba(0, 0, 0, 0.8),
+      0 30px 120px -60px rgba(52, 211, 153, 0.25);
+  }
+  .escenario::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(130% 120% at 50% 45%, transparent 62%, rgba(8, 8, 10, 0.55) 100%),
+      linear-gradient(to bottom, transparent 78%, rgba(8, 8, 10, 0.35));
+  }
+  .escena {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .escena[data-activa] {
+    opacity: 1;
+  }
+  .escena img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 4px;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .pestana {
+    position: relative;
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-label);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .pestana:hover {
+    color: var(--text-primary);
+  }
+  .pestana[aria-selected='true'] {
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+  .pestana[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 7px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--presu-emerald);
+  }
+  .pestana:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* El celular: la imagen a todo el ancho de la pantalla (sin el margen) y las pestañas en una línea. */
+  @media (max-width: 640px) {
+    .galeria {
+      gap: var(--space-5);
+    }
+    .escenario {
+      width: calc(100% + 2 * var(--screen-pad));
+      margin: 0 calc(-1 * var(--screen-pad));
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .pestanas {
+      flex-wrap: nowrap;
+      gap: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pestanas::-webkit-scrollbar {
+      display: none;
+    }
+    .pestana {
+      min-height: 36px;
+      padding: 0 var(--space-3);
+      font-size: var(--text-caption);
+      white-space: nowrap;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .escena {
+      transition: none;
+    }
+  }
+</style>

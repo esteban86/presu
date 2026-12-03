@@ -1,417 +1,340 @@
 ---
-// index.astro — la landing rediseñada de Presu (DS v2 "Esmeralda").
-// Narrativa "problema primero"; hero "split". Reúne los componentes de
-// ui/ (Section, VerdictCard, StatCard, BudgetBar, BanksStrip, FaqItem) y
-// la lógica portada de src/scripts/ (countdown, waitlist, api). El markup
-// del hero PROVEE el contrato de DOM que consumen countdown.js y
-// waitlist.js sin cambios: .hero-grid {.pill-badge, h1, .pitch, .sub},
-// #hero-form + #hero-email, #countdown {.cd-top/.cd-live/.cd-note,
-// #cd-d/#cd-h/#cd-m/#cd-s}, #late-ramps, #os-eb-date, #waitlist-lede.
+// index.astro — la portada que vende (spec «presu.io que vende», #39, §6.1).
+// Orden: hero (el dolor, la promesa, el video y la lista) → el dolor → tres verbos,
+// cada uno con un momento animado de la app → tus datos son tuyos → Familia → lo que te
+// llevas por entrar ahora → preguntas → la lista otra vez.
+//
+// Sin precios (CA8) y con UNA sola acción: el formulario de la lista (CA14).
+// Toda frase que afirma algo de la app lleva `data-afirma` y vive primero en
+// `src/data/afirmaciones.json`, con la línea de la app que la prueba (CA4).
+//
+// Los momentos (`src/components/momentos/`) están hechos en código, con las cifras de la base
+// de demostración (`src/data/momentos.json` y `cifras-de-la-demo.json`, que escribe
+// `scripts/actualizar-datos-de-la-demo.mjs`). El video (Tarea 9) todavía no existe: en su
+// lugar, el hero muestra la captura real del Inicio en un iPhone (sin botón de reproducir).
+//
+// El markup del hero conserva el contrato de DOM de los scripts de la lista:
+// #hero-form + #hero-email + #hero-err + #hero-ok, #waitlist-form, .proof .count.
 import Base from '../layouts/Base.astro';
 import Section from '../components/ui/Section.astro';
-import VerdictCard from '../components/ui/VerdictCard.astro';
-import StatCard from '../components/ui/StatCard.astro';
-import BudgetBar from '../components/ui/BudgetBar.astro';
-import CategoryDonut from '../components/ui/CategoryDonut.astro';
-import BanksStrip from '../components/ui/BanksStrip.astro';
-import Showcase from '../components/ui/Showcase.astro';
 import FaqItem from '../components/ui/FaqItem.astro';
-import { formatCOPCompact, CATEGORIES } from '../lib/format.js';
+import MomentoEntraSolo from '../components/momentos/MomentoEntraSolo.astro';
+import MomentoComoVas from '../components/momentos/MomentoComoVas.astro';
+import MomentoQueViene from '../components/momentos/MomentoQueViene.astro';
+import Galeria from '../components/galeria/Galeria.astro';
+import { dimensionesWebp } from '../lib/dimensiones-webp.js';
 import homeJsonLd from '../data/home-jsonld.json';
+import afirmaciones from '../data/afirmaciones.json';
+
+// Las escenas: fondos de IA con las capturas REALES compuestas en las pantallas (ver `Galeria.astro`).
+const escena = (src: string) => {
+  const { ancho, alto } = dimensionesWebp(src);
+  return { src, width: ancho, height: alto };
+};
+const escenaDelHero = escena('/capturas/escenas/hero-1-mano-sala.webp');
+const escenaDelDolor = escena('/capturas/escenas/hero-2-mesa-cafe.webp');
 
 // Turnstile: solo se renderiza si hay site key (build-time). Sin ella, el widget
 // no aparece y el worker no exige token (rollout inerte hasta provisionar).
 const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
-const ingresos = formatCOPCompact(6420000); // "$6,42M"
-const gastos = formatCOPCompact(4740000); // "$4,74M"
-const balance = formatCOPCompact(1680000); // "$1,68M" (= ingresos − gastos)
+// El texto de cada afirmación sale del inventario: así la página no puede decir
+// una cosa y el inventario otra.
+const porId = new Map(afirmaciones.afirmaciones.map((a) => [a.id, a.texto]));
+const t = (id: string): string => {
+  const texto = porId.get(id);
+  if (!texto) throw new Error(`falta la afirmación «${id}» en afirmaciones.json`);
+  return texto;
+};
 
-// Gastos por categoría (dona del panel) — suman exactamente 4.740.000 = `gastos`.
-const spendByCategory = [
-  { ...CATEGORIES.vivienda, amount: '$1.500.000', value: 1500000 },
-  { ...CATEGORIES.mercado, amount: '$900.000', value: 900000 },
-  { ...CATEGORIES.restaurantes, amount: '$620.000', value: 620000 },
-  { ...CATEGORIES.salud, amount: '$420.000', value: 420000 },
-  { ...CATEGORIES.transporte, amount: '$480.000', value: 480000 },
-  { ...CATEGORIES.otros, amount: '$820.000', value: 820000 },
-];
-
-// El problema — la tensión, con la frase humana primero.
-const problems = [
+// 2 · El dolor, en palabras de la persona. No afirma nada de la app.
+// El primero del dolor ya lo dice el titular del hero: acá van los otros tres, una sola vez.
+const dolores = [
   {
-    tone: 'negative',
-    icon: 'coins',
-    title: 'La plata se va sin saber en qué',
-    body: 'Ganas bien, pero a fin de mes no cuadra. Sin un panorama claro, decidir es adivinar.',
+    titulo: 'Pagas las tarjetas y no te sobra',
+    texto: 'El extracto llega, lo pagas, y vuelves a empezar el mes corto.',
   },
   {
-    tone: 'info',
-    icon: 'phone',
-    title: 'Cuatro apps de bancos distintas',
-    body: 'Bancolombia por aquí, Nu por allá, la tarjeta en otra. Nunca ves todo junto.',
+    titulo: '¿Me alcanza para este gusto?',
+    texto: 'No sabes si te lo puedes dar. O te lo das y después te das cuenta de que no debías.',
   },
   {
-    tone: 'positive',
-    icon: 'cloud',
-    title: 'Las demás apps pueden leer tus movimientos',
-    body: 'Para organizarte te piden entregar tus datos a un servidor que los ve en claro. Presu los guarda y los sincroniza cifrados: sin tu llave, ahí no hay nada legible.',
+    titulo: 'Anotar todo a mano no dura',
+    texto: 'La planilla aguanta dos semanas. Y la cuenta, la tarjeta y la otra tarjeta viven en apps distintas.',
   },
 ];
 
-// El giro — cómo funciona en 3 pasos.
-const steps = [
+// 3 · Tres verbos como prueba, cada uno con UN momento de la app, animado y hecho en código
+// (`src/components/momentos/`): un iPhone, un Mac y otro iPhone.
+const verbos = [
   {
     n: '1',
-    title: 'Importas tu extracto',
-    body: 'Arrastras el PDF del banco —o hasta un pantallazo. Sin claves ni conexión a tu banca en línea.',
+    titulo: 'Entra solo',
+    afirma: ['entra-correo', 'entra-sms', 'entra-extracto'],
+    // En vez de dos pantallazos, un momento animado: llega un aviso del banco y se vuelve un
+    // movimiento ya con su categoría (`MomentoEntraSolo`).
+    momento: 'entra-solo',
   },
   {
     n: '2',
-    title: 'Presu lo organiza solo',
-    body: 'Detecta el banco y categoriza cada movimiento en segundo plano. Cuando abres, ya está hecho.',
+    // El título dice lo que muestra el momento: el veredicto, las donas de tus topes y el ritmo.
+    titulo: 'Te dice cómo vas',
+    afirma: ['vas-tope', 'ordena-topes', 'ordena-categorias', 'vas-mes-pasado'],
+    // El Inicio del Mac: el veredicto del mes, las donas de tus topes y el ritmo (`MomentoComoVas`).
+    momento: 'como-vas',
   },
   {
     n: '3',
-    title: 'Lo ves en una frase',
-    body: 'Cuánto entró, cuánto salió y qué te queda. La respuesta primero; los números, si los quieres.',
+    titulo: 'Sabes qué viene',
+    afirma: ['ordena-fijos', 'vas-viene'],
+    // «Lo que viene» solo está probado en el iPhone: va en un iPhone (`MomentoQueViene`).
+    momento: 'que-viene',
   },
 ];
 
-// Mira por dentro — movimientos reales (Colombia).
-const txns = [
-  { emoji: '💰', name: 'Nómina', bank: 'Bancolombia', amount: '+$5.200.000', income: true },
-  { emoji: '🏠', name: 'Arriendo', bank: 'Davivienda', amount: '−$1.500.000' },
-  { emoji: '🛒', name: 'Éxito Poblado', bank: 'Bancolombia', amount: '−$124.300' },
-  { emoji: '🍔', name: 'Rappi', bank: 'Nu', amount: '−$32.500' },
-  { emoji: '🎬', name: 'Netflix', bank: 'RappiCard', amount: '−$44.900' },
-];
 
-// FAQ — preguntas reales de la landing en vivo.
-const faqs = [
-  {
-    q: '¿Es seguro? ¿Dónde quedan mis datos?',
-    a: 'En tu computador. Presu es local-first: tu base de datos vive en tu equipo, no en un servidor nuestro. Si activas la sincronización para usar Presu también en el celular —que es gratis—, tus movimientos viajan cifrados de extremo a extremo —como en WhatsApp—: la llave se queda en tus dispositivos y en el servidor no hay nada legible, ni para nosotros.',
-    open: true,
-  },
-  {
-    q: '¿Necesito dar la clave de mi banco?',
-    a: 'No. Presu no se conecta a tu banca en línea ni te pide usuario o clave. Solo importas el PDF de tu extracto (o un pantallazo) y Presu lo lee.',
-  },
-  {
-    q: '¿Qué bancos sirven?',
-    a: 'Hoy: Bancolombia, Nu, Davivienda y RappiCard. Seguimos sumando más cada mes.',
-  },
-  {
-    q: '¿Qué gano por entrar antes del lanzamiento?',
-    a: 'Eres pionero: usas Presu completo gratis durante la beta, recibes la guía «De ruido a claridad» de Asimétrica, entras a una sesión de finanzas en vivo solo para pioneros, conservas un precio especial cuando salga el plan de pago y ayudas a decidir qué banco o función construimos después. A cambio, solo te pedimos tu feedback.',
-  },
-  {
-    q: '¿Tiene costo?',
-    a: 'Al instalar Presu en tu computador tienes un mes con todo encendido, sin tarjeta. Después sigues gratis para siempre: tu historial, tus presupuestos y tu panel se quedan, la categorización con inteligencia artificial también, y usar Presu en el celular sincronizado con tu computador también es gratis. Lo único que se apaga es que tu correo traiga los movimientos solo, y eso es lo que tiene precio. Si entras temprano, conservas además un precio especial de pionero.',
-  },
-  {
-    q: '¿Funciona en Mac, Windows o celular?',
-    a: 'Hoy funciona en computador, Mac y Windows. La versión para celular está en camino —te avisamos cuando esté lista.',
-  },
+// 7 · Preguntas frecuentes. Las que afirman algo de la app salen del inventario; la de la
+// lista no afirma nada de la app. El JSON-LD de preguntas se arma de ESTA lista, así que no
+// puede decir otra cosa que la página.
+const faqs: { q: string; afirma?: string; a?: string; open?: boolean }[] = [
+  { q: '¿Tengo que anotar cada gasto?', afirma: 'faq-anotar', open: true },
+  { q: '¿Es seguro? ¿Dónde quedan mis datos?', afirma: 'faq-seguro' },
+  { q: '¿Necesito dar la clave de mi banco?', afirma: 'faq-clave' },
+  { q: '¿Qué bancos sirven?', afirma: 'faq-bancos' },
+  { q: '¿En qué aparatos funciona?', afirma: 'faq-aparatos' },
+  { q: '¿Unirme a la lista cuesta algo?', a: 'No. Solo te pedimos tu correo para avisarte cuando abramos.' },
 ];
+const respuesta = (f: (typeof faqs)[number]): string => (f.afirma ? t(f.afirma) : (f.a ?? ''));
+// La descripción de la app en el JSON-LD y la meta descripción salen del inventario: ninguna
+// afirmación vive fuera de afirmaciones.json.
+const jsonLd = {
+  ...homeJsonLd,
+  '@graph': [
+    ...homeJsonLd['@graph'].map((n) =>
+      n['@type'] === 'SoftwareApplication' ? { ...n, description: t('jsonld-descripcion') } : n,
+    ),
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://presu.io/#faq',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: respuesta(f) },
+      })),
+    },
+  ],
+};
 ---
 
 <Base
-  title="Presu — App de finanzas personales para Colombia | Tus gastos, claros"
-  description="App de finanzas personales para Colombia. Presu reúne tu plata de todos los bancos, la organiza sola y te dice —en una frase— si vas bien este mes. Local-first, con cifrado de extremo a extremo: la llave es tuya."
+  title="Presu — App de finanzas personales para Colombia | Sabes cómo vas este mes"
+  description={t('meta-descripcion')}
 >
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(homeJsonLd)}></script>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 
-  <!-- ══════════════════ 1 · HERO (split) ══════════════════ -->
+  <!-- ══════════════════ 1 · HERO: el dolor, la promesa, el video y la lista ══════════════════ -->
   <section class="hero">
     <div class="hero-glow hero-glow--emerald" aria-hidden="true"></div>
     <div class="hero-glow hero-glow--indigo" aria-hidden="true"></div>
 
     <div class="hero-grid">
-      <!-- Izquierda: el argumento + captura -->
       <div class="hero-copy">
-        <span class="pill-badge"><span class="ping"></span> 🌊 Nueva Ola · lista de espera abierta</span>
-        <h1>La <span class="mintword">Nueva Ola</span> de Presu está por abrir.</h1>
-        <p class="pitch">Presu reúne tus gastos de todos tus bancos y en un minuto ves a dónde se va tu plata —sin planillas, sin claves del banco.</p>
-        <p class="sub">Déjanos tu correo y entras en la <b>Nueva Ola</b>. ¿Quieres adelantarte? Tienes dos formas 👇</p>
+        <span class="pill-badge"><span class="ping"></span> Lista de espera abierta</span>
+        <h1>¿Llega fin de mes y no sabes en qué se te <span class="mark">fue la plata</span>?</h1>
+        <p class="pitch" data-afirma="promesa">{t('promesa')}</p>
+        <p class="sub" data-afirma="llega-aparatos">{t('llega-aparatos')}</p>
 
         <form id="hero-form" class="capture" novalidate>
           <div class="capture-row">
             <input type="email" id="hero-email" name="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Tu correo" required />
-            <button type="submit" class="capture-btn">Únete a la Nueva Ola
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <button type="submit" class="capture-btn">Únete a la lista
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </button>
           </div>
           <p class="capture-err" id="hero-err">Revisa el correo —parece que le falta algo.</p>
           <p class="capture-note">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            Gratis para empezar · Solo tú puedes leer tus datos · Sin spam
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>Sin spam. Al unirte autorizas el tratamiento de tus datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </p>
+          <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         </form>
 
         <div class="capture-ok hidden" id="hero-ok" role="status">
           <span class="ok-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"></path></svg></span>
-          <span><strong>¡Listo, ya estás dentro!</strong><span>Te escribimos primero cuando abramos cupos —sin afán, sin spam.</span></span>
+          <span><strong>¡Listo, ya estás en la lista!</strong><span>Te escribimos primero cuando abramos —sin afán, sin spam.</span></span>
         </div>
 
         <div class="proof hidden" id="proof-hero">
           <span class="proof-dot" aria-hidden="true"></span><span class="avatars" aria-hidden="true"><i class="av"></i><i class="av"></i><i class="av"></i><i class="av"></i></span>
-          <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la Nueva Ola</span>
-        </div>
-
-        <div id="late-ramps" class="late-ramps">
-          <div class="ramp">🚀 <b>Salta la fila</b> — al unirte recibes tu link; cada amigo que invites te sube en la cola de la próxima tanda.</div>
-          <a href="/aporta" class="ramp ramp-link">🌱 <b>Gánate tu cupo</b> — aporta un documento (anónimo, en tu equipo) y te invitamos antes que al resto <span class="arw">→</span></a>
+          <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la lista</span>
         </div>
         {TURNSTILE_SITE_KEY && <div id="ts-hero" class="cf-turnstile ts-widget" data-sitekey={TURNSTILE_SITE_KEY} data-size="flexible" data-appearance="interaction-only"></div>}
       </div>
 
-      <!-- Derecha: la pieza firma — VerdictCard + categorías -->
+      <!-- Derecha: la captura real del Inicio en un iPhone (Tarea 9 la reemplaza por `Vsl`). -->
       <div class="hero-viz">
         <div class="hero-shot-glow" aria-hidden="true"></div>
-        <img
-          class="hero-shot"
-          src="/hero-presu.webp"
-          width="1536"
-          height="1024"
-          alt="Presu en macOS: la pantalla de Inicio con ingresos, gastos, balance y los presupuestos del mes por categoría"
-          fetchpriority="high"
-          decoding="async"
-        />
+        {/* Tarea 9: el video (`Vsl`) reemplaza esta escena. Mientras tanto, una mano con el iPhone y
+            Presu en la pantalla, cargada de una: está arriba del pliegue y es lo primero que se ve.
+            🔴 El fondo es de IA y la pantalla es la CAPTURA REAL compuesta encima (ver `Galeria.astro`). */}
+        <figure class="hero-escena">
+          <img
+            src={escenaDelHero.src}
+            width={escenaDelHero.width}
+            height={escenaDelHero.height}
+            alt="Una mano sostiene un iPhone en una sala al anochecer, con la ciudad iluminada detrás. En la pantalla, el Inicio de Presu con datos de ejemplo."
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ══════════════════ 2 · EL PROBLEMA ══════════════════ -->
-  <Section eyebrow="El problema">
-    <div class="sec-head reveal">
-      <h2>Llegas a fin de mes preguntándote <span class="mark">en qué</span> se fue la plata.</h2>
-      <p class="sec-lead">Te suena, ¿cierto? No es que gastes de más. Es que nunca ves todo junto.</p>
-    </div>
-    <div class="cards">
-      {problems.map((p) => (
-        <div class="card reveal">
-          <span class={`card-ic card-ic--${p.tone}`}>
-            {p.icon === 'coins' && (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            )}
-            {p.icon === 'phone' && (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
-            )}
-            {p.icon === 'cloud' && (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-            )}
-          </span>
-          <h3>{p.title}</h3>
-          <p>{p.body}</p>
+  <!-- ══════════════════ 2 · EL DOLOR ══════════════════ -->
+  <Section eyebrow="Te suena">
+    <div class="dolor-cabeza">
+      <div class="dolor-texto">
+        <div class="sec-head reveal">
+          <h2>No es que gastes de más. Es que <span class="mark">nunca lo ves</span> todo junto.</h2>
         </div>
+        <div class="dolores">
+          {dolores.map((d) => (
+            <div class="card reveal">
+              <h3>{d.titulo}</h3>
+              <p>{d.texto}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure class="dolor-escena reveal">
+        <img
+          src={escenaDelDolor.src}
+          width={escenaDelDolor.width}
+          height={escenaDelDolor.height}
+          alt="Un iPhone sobre una mesa de madera, junto a una taza de café y un papel doblado, con luz de la tarde. En la pantalla, el Inicio de Presu con datos de ejemplo."
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </Section>
+
+  <!-- ══════════════════ 3 · TRES VERBOS ══════════════════ -->
+  <Section id="como" eyebrow="Cómo funciona">
+    <div class="sec-head reveal">
+      <h2>Tú no anotas. Presu <span class="mark">hace el trabajo</span>.</h2>
+      <p class="sec-lead" data-afirma="como-lead">{t('como-lead')}</p>
+    </div>
+    <div class="verbos">
+      {verbos.map((v) => (
+        <article class="verbo reveal">
+          <div class="verbo__texto">
+            <span class="step-n">{v.n}</span>
+            <h3>{v.titulo}</h3>
+            <ul class="verbo__lista">
+              {v.afirma.map((id) => <li data-afirma={id}>{t(id)}</li>)}
+            </ul>
+          </div>
+          <div class="verbo__media">
+            {v.momento === 'entra-solo' && <MomentoEntraSolo />}
+            {v.momento === 'como-vas' && <MomentoComoVas />}
+            {v.momento === 'que-viene' && <MomentoQueViene />}
+          </div>
+        </article>
       ))}
     </div>
   </Section>
 
-  <!-- ══════════════════ 3 · EL GIRO — CÓMO FUNCIONA ══════════════════ -->
-  <Section id="como" eyebrow="El giro">
+  <!-- ══════════════════ 3b · ASÍ SE VE PRESU ══════════════════ -->
+  <Section id="asi-se-ve" eyebrow="Así se ve Presu">
     <div class="sec-head reveal">
-      <h2>De un PDF a saber si vas bien, en <span class="mark">tres pasos</span>.</h2>
-      <p class="sec-lead">Sin claves del banco. Sin hojas de cálculo. Sin que nadie más lea tu plata.</p>
+      <h2>Las pantallas <span class="mark">de la app</span>.</h2>
+      <p class="sec-lead">Pantallas de la app, con datos de ejemplo.</p>
     </div>
-    <div class="steps">
-      {steps.map((s) => (
-        <div class="step reveal">
-          <span class="step-n">{s.n}</span>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </div>
-      ))}
-    </div>
+    <Galeria />
   </Section>
 
-
-  <!-- ══════════════════ 5 · BANCOS QUE LEE ══════════════════ -->
-  <Section eyebrow="Bancos que lee">
-    <div class="sec-head reveal">
-      <h2>Lee los extractos de <span class="mark">tus bancos</span>.</h2>
-      <p class="sec-lead">Arrastra el PDF y Presu detecta el banco solo. Sumamos más cada mes.</p>
-    </div>
-    <div class="reveal">
-      <BanksStrip />
-    </div>
-  </Section>
-
-  <!-- ══════════════════ Mira lo que verás por dentro (showcase) ══════════════════ -->
-  <Showcase />
-
-  <!-- ══════════════════ 6 · PRIVACIDAD (firma) ══════════════════ -->
-  <Section id="privacidad" eyebrow="Privacidad que se siente">
+  <!-- ══════════════════ 4 · TUS DATOS SON TUYOS ══════════════════ -->
+  <Section id="privacidad" eyebrow="Tus datos son tuyos">
     <div class="privacy reveal">
       <div class="privacy-glow" aria-hidden="true"></div>
-      <h2>Solo tú tienes <span class="mark">la llave</span>.</h2>
-      <p class="privacy-lead">Presu funciona <strong>local-first</strong>: tu información financiera vive en tu computador y ahí manda. Si activas la sincronización para verla también en el celular, viaja <strong>cifrada de extremo a extremo</strong> —la llave se deriva de tu frase de acceso y no sale de tus dispositivos. En nuestro servidor solo quedan bloques cifrados: <strong>ni Asimétrica puede leer tus movimientos.</strong></p>
+      <h2 data-afirma="privacidad-titulo">Solo tú tienes la llave.</h2>
+      <ul class="privacy-lista">
+        {['privacidad-1', 'privacidad-2', 'privacidad-3'].map((id) => <li data-afirma={id}>{t(id)}</li>)}
+      </ul>
       <div class="privacy-pills">
         <span class="ppill">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          La llave es tuya
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span data-afirma="pill-sin-clave">{t('pill-sin-clave')}</span>
         </span>
         <span class="ppill">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          Cifrado de extremo a extremo
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span data-afirma="pill-e2e">{t('pill-e2e')}</span>
         </span>
         <span class="ppill">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
-          Tu cuenta es solo tu correo
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+          <span data-afirma="pill-cuenta">{t('pill-cuenta')}</span>
         </span>
       </div>
     </div>
-  </Section>
-
-  <!-- ══════════════════ 6.5 · PARA EMPRESAS (B2B) ══════════════════ -->
-  <Section id="equipos">
-    <div class="b2b reveal">
-      <div class="b2b-glow" aria-hidden="true"></div>
-      <p class="b2b-eyebrow">Para empresas</p>
-      <h2>Bienestar financiero para tu equipo, <span class="mark">sin tocar su privacidad</span>.</h2>
-      <p class="b2b-lead">Ofrece Presu como beneficio. Tu gente ordena su plata y tú impulsas su tranquilidad —y nadie en la empresa ve sus datos —ni la empresa, ni nosotros: cada quien tiene su propia llave.</p>
-      <a href="#waitlist" class="capture-btn b2b-cta" data-perfil="empresa">Quiero ofrecerlo en mi empresa
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-      </a>
+    {/* Familia, compacta y junto a la privacidad: lo compartido también viaja cifrado. */}
+    <div id="familia" class="familia reveal">
+      <h3>Si la plata es <span class="mark">de la casa</span>, también.</h3>
+      <p data-afirma="familia-texto">{t('familia-texto')}</p>
     </div>
   </Section>
 
-  <!-- ══════════════════ 7 · PLANES (teaser) ══════════════════ -->
-  <Section id="planes" eyebrow="Planes">
-    <div class="sec-head reveal">
-      <h2>Empiezas con todo. Después sigues <span class="mark">gratis</span>.</h2>
-      <p class="sec-lead">
-        El primer mes tienes cada función encendida, sin tarjeta y sin darnos tu correo. El mes empieza cuando importas
-        tu primer extracto en tu computador, no cuando instalas. Del día 31 en adelante no se bloquea ni se borra nada:
-        tu historial, tus presupuestos y tu panel son tuyos —y usar Presu en el celular tampoco cuesta—. Lo único
-        que se apaga es que tu correo traiga los movimientos solo.
-      </p>
-    </div>
-    <div class="plans">
-      <div class="plan reveal">
-        <h3>Presu a mano</h3>
-        <p class="plan-tag">Gratis, siempre</p>
-        <ul class="plan-list">
-          <li>Importas tus extractos y Presu los lee</li>
-          <li>Categorización con inteligencia artificial</li>
-          <li>Cuentas y bancos ilimitados</li>
-          <li>Presupuestos, analítica y patrimonio</li>
-          <li>Tu celular, siempre al día</li>
-          <li>Exportar a Excel cuando quieras</li>
-        </ul>
-      </div>
-      <div class="plan plan--pro reveal">
-        <span class="plan-badge">Recomendado</span>
-        <h3>Presu Pro</h3>
-        <p class="plan-tag">Lo mismo, sin que tengas que hacer nada</p>
-        <p class="plan-price"><strong>$19.990</strong> al mes</p>
-        <p class="plan-price-alt">
-          O <strong>$199.990</strong> al año —te ahorras dos meses—. Para la casa, hasta 4 personas por
-          <strong>$34.990</strong> al mes.
-        </p>
-        <p class="plan-pay">Pagas con PSE o Nequi. No necesitas tarjeta de crédito.</p>
-        <ul class="plan-list">
-          <li>Tu correo trae los movimientos solo</li>
-          <li>Diez veces más categorización con IA</li>
-        </ul>
-      </div>
-    </div>
-    <div class="offer reveal">
-      <span class="os-eb" id="os-eb-date">Nueva Ola · lista de espera abierta</span>
-      <p class="offer-lead"><strong>No pagas nada</strong> por la beta —y además te llevas esto:</p>
-      <ul class="offer-stack">
-        <li>
-          <span class="os-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
-          <span><strong>Presu completo, gratis</strong> — todas las funciones de la beta, sin pagar nada.</span>
-        </li>
-        <li>
-          <span class="os-tag">Bono</span>
-          <span><strong>Guía para ordenar tu plata</strong> — un PDF corto de Asimétrica para dejar tus finanzas en orden, apenas entras.</span>
-        </li>
-        <li>
-          <span class="os-tag">Bono</span>
-          <span><strong>Sesión en vivo con Asimétrica</strong> — resuelves tus dudas de plata con el equipo, en directo.</span>
-        </li>
-        <li>
-          <span class="os-tag">Bono</span>
-          <span><strong>Tu precio de pionero, para siempre</strong> — cuando lo automático sea de pago, mantienes una tarifa especial.</span>
-        </li>
-        <li>
-          <span class="os-tag">Bono</span>
-          <span><strong>Decides qué sigue</strong> — pides qué banco o función construimos después.</span>
-        </li>
-      </ul>
-      <p class="offer-note">Los precios de Presu Pro se definen al lanzar. Quien entre por la lista lo sabrá primero.</p>
-    </div>
-  </Section>
-
-  <!-- ══════════════════ 8 · FAQ ══════════════════ -->
-  <Section eyebrow="Preguntas frecuentes">
+  <!-- ══════════════════ 6 · PREGUNTAS ══════════════════ -->
+  <Section id="preguntas" eyebrow="Preguntas frecuentes">
     <div class="sec-head reveal">
       <h2>Lo que la gente nos pregunta.</h2>
     </div>
     <div class="faq reveal">
       {faqs.map((f) => (
-        <FaqItem question={f.q} answer={f.a} open={f.open} />
+        <FaqItem question={f.q} answer={respuesta(f)} open={f.open} afirma={f.afirma} />
       ))}
     </div>
   </Section>
 
-  <!-- ══════════════════ 9 · CTA FINAL / NUEVA OLA ══════════════════ -->
-  <Section id="waitlist" eyebrow="La Nueva Ola">
+  <!-- ══════════════════ 7 · LA LISTA OTRA VEZ ══════════════════ -->
+  <Section id="waitlist" eyebrow="Lista de espera">
     <div class="cta-glow" aria-hidden="true"></div>
     <div class="sec-head reveal">
-      <h2>Sé de los primeros en usar <span class="mark">Presu</span>.</h2>
-      <p class="sec-lead" id="waitlist-lede">Déjanos tu correo y entras en la <b>Nueva Ola</b>. Te avisamos apenas abramos cupos. Sin spam.</p>
+      <h2>Que el próximo fin de mes <span class="mark">no te tome</span> por sorpresa.</h2>
+      <p class="sec-lead" id="waitlist-lede">Déjanos tu correo: te avisamos apenas abramos y nos ayudas a decidir qué construimos después.</p>
       <div class="proof hidden" id="proof-wait">
         <span class="proof-dot" aria-hidden="true"></span><span class="avatars" aria-hidden="true"><i class="av"></i><i class="av"></i><i class="av"></i><i class="av"></i></span>
-        <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la Nueva Ola</span>
+        <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la lista</span>
       </div>
     </div>
 
     <div class="formcard reveal">
-      <form id="waitlist-form" novalidate>
-        <fieldset class="segmented" id="perfil-group">
-          <legend>Soy</legend>
-          <label class="seg"><input type="radio" name="perfil" value="persona" checked /> <span>Persona</span></label>
-          <label class="seg"><input type="radio" name="perfil" value="empresa" /> <span>Empresa</span></label>
-        </fieldset>
-
-        <div class="field">
-          <label for="email">Correo <span aria-hidden="true" class="req">*</span></label>
-          <input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" required aria-required="true" />
-          <p class="err" id="email-err">Revisa el correo —parece que le falta algo.</p>
+      {/* El mismo formulario del hero (H-03 de la crítica): solo el correo. El Worker solo exige el
+          correo; la autorización de datos (Ley 1581) va en la misma línea corta en los dos. */}
+      <form id="waitlist-form" class="capture capture--cierre" novalidate>
+        <div class="capture-row">
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Tu correo" required aria-required="true" />
+          <button type="submit" class="capture-btn">Únete a la lista
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
         </div>
-
-        <div class="field">
-          <label for="nombre">Nombre <span class="opt">(opcional)</span></label>
-          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" />
-        </div>
-
-        <div id="empresa-fields" class="hidden">
-          <div class="field"><label for="empresa">Nombre de la empresa</label><input type="text" id="empresa" name="empresa" autocomplete="organization" placeholder="Tu empresa" /></div>
-          <div class="field"><label for="empleados">N.º aproximado de empleados</label><input type="number" id="empleados" name="empleados" min="1" inputmode="numeric" placeholder="Ej. 50" /></div>
-        </div>
-
-        <div class="field consent">
-          <input type="checkbox" id="consent" name="consent" required aria-required="true" />
-          <label for="consent">Autorizo el tratamiento de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</label>
-        </div>
-        <p class="err" id="consent-err">Solo falta tu visto bueno aquí para sumarte.</p>
-
+        <p class="capture-err" id="email-err">Revisa el correo —parece que le falta algo.</p>
+        <p class="capture-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>Sin spam. Al unirte autorizas el tratamiento de tus datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+          </p>
         <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         {TURNSTILE_SITE_KEY && <div id="ts-wl" class="cf-turnstile ts-widget" data-sitekey={TURNSTILE_SITE_KEY} data-size="flexible" data-appearance="interaction-only"></div>}
-        <button type="submit" class="capture-btn capture-btn--block">Únete a la lista de espera</button>
-        <p class="err err--center" id="wl-err">Algo falló de nuestro lado. Reintenta en un momento.</p>
-        <p class="form-foot">Mac y Windows · móvil próximamente · Presu, de Asimétrica</p>
+        <p class="capture-err" id="wl-err">Algo falló de nuestro lado. Reintenta en un momento.</p>
+        <p class="form-foot"><span data-afirma="form-aparatos">{t('form-aparatos')}</span> · Presu, de Asimétrica</p>
       </form>
 
       <div id="waitlist-success" class="success hidden" role="status">
         <span class="success-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"></path></svg></span>
-        <h3>¡Listo, ya estás dentro!</h3>
-        <p>Te escribimos primero cuando abramos cupos. Tu plata, clara —muy pronto.</p>
+        <h3>¡Listo, ya estás en la lista!</h3>
+        <p>Te escribimos primero cuando abramos. Tu plata, clara —muy pronto.</p>
       </div>
     </div>
   </Section>
@@ -426,8 +349,7 @@ const faqs = [
   {TURNSTILE_SITE_KEY && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
 </Base>
 
-<!-- Estilos globales: los tocan/inyectan countdown.js y waitlist.js
-     (el .mark inicial se vuelve .mintword tras el flip; el badge inyecta .ping). -->
+<!-- Estilos globales del marcador (.mark) y sus variantes, que usan varias secciones. -->
 <style is:global>
   .mark,
   .mintword {
@@ -543,111 +465,6 @@ const faqs = [
     max-width: 34em;
   }
 
-  /* Countdown */
-  .countdown {
-    margin: 0 0 var(--space-6);
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    max-width: 440px;
-  }
-  .cd-top {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--presu-emerald);
-  }
-  .cd-top::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--presu-emerald);
-    box-shadow: 0 0 9px var(--presu-emerald);
-  }
-  .cd-units {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .cd-u {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    padding: var(--space-3) var(--space-2) var(--space-2);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-  }
-  .cd-u b {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: clamp(1.9rem, 5.5vw, 2.5rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
-  }
-  .cd-u span {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-  .cd-sep {
-    display: none;
-  }
-  /* Pulso sutil cada segundo (señal de "vivo") — respeta reduced-motion vía JS */
-  .cd-u b.cd-flip {
-    animation: cd-flip 0.4s var(--ease-out);
-  }
-  @keyframes cd-flip {
-    0% {
-      transform: scale(1.14);
-      color: var(--presu-emerald);
-    }
-    100% {
-      transform: scale(1);
-      color: var(--text-primary);
-    }
-  }
-  .cd-note {
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-caption);
-    line-height: var(--leading-normal);
-    color: var(--text-secondary);
-  }
-  .cd-note b {
-    color: var(--presu-emerald);
-    font-weight: var(--weight-semibold);
-  }
-  .cd-live {
-    display: none;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    color: var(--presu-emerald);
-  }
-  .countdown.is-live .cd-units,
-  .countdown.is-live .cd-top {
-    display: none;
-  }
-  .countdown.is-live .cd-live {
-    display: flex;
-  }
-
   /* Captura */
   .capture {
     max-width: 470px;
@@ -726,7 +543,7 @@ const faqs = [
   }
   .capture-note {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
     margin: var(--space-3) 0 0;
     font-size: var(--text-caption);
@@ -735,6 +552,23 @@ const faqs = [
   .capture-note svg {
     color: var(--presu-emerald);
     flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .capture-note a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .capture-note a:hover {
+    color: var(--text-primary);
+  }
+  /* El formulario del cierre: el mismo del hero, centrado bajo su titular. */
+  .capture--cierre {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .capture--cierre .form-foot {
+    text-align: center;
   }
 
   .capture-ok {
@@ -845,49 +679,12 @@ const faqs = [
     40%, 60% { transform: translateX(5px); }
   }
 
-  .late-ramps {
-    display: none;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin-top: var(--space-5);
-    max-width: 470px;
-  }
-  .ramp {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--text-caption);
-    line-height: var(--leading-normal);
-    color: var(--text-secondary);
-    text-decoration: none;
-  }
-  .ramp b {
-    color: var(--text-primary);
-  }
-  .ramp-link {
-    border-color: var(--fill-emerald-border);
-  }
-  .ramp-link .arw {
-    color: var(--presu-emerald);
-    font-weight: var(--weight-bold);
-  }
-
   /* Hero viz (derecha) */
   .hero-viz {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-  .hero-shot {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: var(--radius-xl);
-    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
   }
   .hero-shot-glow {
     position: absolute;
@@ -903,26 +700,63 @@ const faqs = [
     opacity: 0.55;
     pointer-events: none;
   }
-  .hero-viz-glow {
-    position: absolute;
-    inset: -12% -8%;
-    background: var(--glow-emerald);
-    filter: blur(30px);
-    z-index: -1;
-    pointer-events: none;
-  }
-  .hero-stats {
+  /* ───────── Huecos: pantallazos (Tarea 8) y video (Tarea 9) ─────────
+     Un panel oscuro enmarcado con su rótulo, para que la página se vea terminada
+     mientras llegan las piezas reales. Lo reemplazan `Captura` y `Vsl`. */
+  /* La escena del hero se funde con la página: los bordes se van a negro con una máscara, sin marco. */
+  .hero-escena {
+    position: relative;
+    z-index: 1;
+    margin: 0;
     display: flex;
-    gap: var(--space-3);
+    justify-content: center;
   }
-  .hero-bars {
+  .hero-escena img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    /* Cuatro bordes que se van a transparente (dos gradientes cruzados): sin rectángulo pegado. */
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* El dolor, con la escena del iPhone en la mesa al lado del titular. */
+  .dolor-cabeza {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: var(--space-10);
+    align-items: start;
+  }
+  .dolor-texto {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    gap: var(--space-8);
+  }
+  .dolor-escena {
+    margin: 0;
+    justify-self: end;
+    width: 100%;
+    max-width: 340px;
+  }
+  .dolor-escena img {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    mask-composite: intersect;
   }
 
   /* ───────────────── Cabeceras de sección ───────────────── */
@@ -946,12 +780,89 @@ const faqs = [
     color: var(--text-secondary);
   }
 
-  /* ───────────────── 2 · Problema (cards) ───────────────── */
-  .cards {
+  /* ───────────────── 2 · El dolor ───────────────── */
+  .dolores {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
+
+  /* ───────────────── 3 · Tres verbos ───────────────── */
+  .verbos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+  .verbo {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--space-10);
+    align-items: center;
+  }
+  .verbo > * {
+    min-width: 0;
+  }
+  .verbo:nth-child(even) {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+  .verbo:nth-child(even) .verbo__texto {
+    order: 2;
+  }
+  .verbo h3 {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-h2);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+  }
+  .verbo__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .verbo__lista li {
+    position: relative;
+    padding-left: var(--space-6);
+    font-size: var(--text-body-lg);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+  }
+  .verbo__lista li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--presu-emerald);
+  }
+
+  /* ───────────────── Familia, compacta bajo la privacidad ───────────────── */
+  .familia {
+    max-width: 44rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .familia h3 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-h2);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+  }
+  .familia p {
+    margin: 0;
+    font-size: var(--text-body-lg);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+  }
+
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -993,15 +904,6 @@ const faqs = [
     color: var(--text-secondary);
   }
 
-  /* ───────────────── 3 · Cómo funciona (steps) ───────────────── */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-6);
-  }
-  .step {
-    position: relative;
-  }
   .step-n {
     display: inline-flex;
     align-items: center;
@@ -1015,134 +917,6 @@ const faqs = [
     font-family: var(--font-display);
     font-weight: var(--weight-bold);
     font-size: var(--text-h3);
-    color: var(--presu-emerald);
-  }
-  .step h3 {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-display);
-    font-weight: var(--weight-semibold);
-    font-size: var(--text-h3);
-    color: var(--text-primary);
-  }
-  .step p {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: var(--leading-normal);
-    color: var(--text-secondary);
-  }
-
-  /* ───────────────── 4 · Panel (showcase) ───────────────── */
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-    box-shadow: var(--shadow-md);
-  }
-  .panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-5);
-  }
-  .panel-cap {
-    font-family: var(--font-display);
-    font-weight: var(--weight-semibold);
-    font-size: var(--text-h3);
-    color: var(--text-primary);
-  }
-  .panel-date {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    color: var(--text-tertiary);
-  }
-  .panel-stats {
-    display: flex;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-6);
-  }
-  .panel-donut {
-    display: flex;
-    flex-direction: column;
-  }
-  .panel-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-8);
-  }
-  .panel-sub {
-    display: block;
-    margin-bottom: var(--space-4);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-  .panel-bars {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .txns {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .txn {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .txn:last-child {
-    border-bottom: 0;
-  }
-  .txn-ic {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    border-radius: var(--radius-md);
-    background: var(--bg-raised);
-    font-size: 17px;
-  }
-  .txn-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    flex: 1;
-  }
-  .txn-name {
-    font-family: var(--font-body);
-    font-weight: var(--weight-semibold);
-    font-size: var(--text-body);
-    color: var(--text-primary);
-  }
-  .txn-bank {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: 0.04em;
-    color: var(--text-tertiary);
-  }
-  .txn-amt {
-    font-family: var(--font-mono);
-    font-size: var(--text-body);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-secondary);
-    white-space: nowrap;
-  }
-  .txn-amt--in {
     color: var(--presu-emerald);
   }
 
@@ -1178,17 +952,34 @@ const faqs = [
     letter-spacing: var(--tracking-tight);
     color: var(--text-primary);
   }
-  .privacy-lead {
+  /* Tres viñetas cortas, una idea cada una (H-09 de la crítica). */
+  .privacy-lista {
     position: relative;
+    list-style: none;
     margin: 0 auto var(--space-6);
-    max-width: 52ch;
+    padding: 0;
+    max-width: 46ch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    text-align: left;
+  }
+  .privacy-lista li {
+    position: relative;
+    padding-left: var(--space-6);
     font-size: var(--text-body-lg);
-    line-height: var(--leading-normal);
+    line-height: var(--leading-snug);
     color: var(--text-secondary);
   }
-  .privacy-lead strong {
-    color: var(--text-primary);
-    font-weight: var(--weight-semibold);
+  .privacy-lista li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--presu-emerald);
   }
   .privacy-pills {
     position: relative;
@@ -1214,235 +1005,6 @@ const faqs = [
     color: var(--presu-emerald);
   }
 
-  /* ───────────────── 6.5 · Para empresas (B2B) ───────────────── */
-  .b2b {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    max-width: 760px;
-    margin: 0 auto;
-    padding: var(--space-12) var(--space-8);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-  }
-  .b2b-glow {
-    position: absolute;
-    width: 380px;
-    height: 380px;
-    left: -120px;
-    bottom: -150px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(129, 140, 248, 0.22), transparent 65%);
-    filter: blur(30px);
-    pointer-events: none;
-  }
-  .b2b-eyebrow {
-    position: relative;
-    margin: 0 0 var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--presu-indigo-bright);
-  }
-  .b2b h2 {
-    position: relative;
-    margin: 0 0 var(--space-4);
-    max-width: 24ch;
-    margin-left: auto;
-    margin-right: auto;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--text-h1);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
-    color: var(--text-primary);
-    text-wrap: balance;
-  }
-  .b2b-lead {
-    position: relative;
-    margin: 0 auto var(--space-6);
-    max-width: 52ch;
-    font-size: var(--text-body-lg);
-    line-height: var(--leading-normal);
-    color: var(--text-secondary);
-  }
-  .b2b-cta {
-    position: relative;
-    text-decoration: none;
-  }
-
-  /* ───────────────── 7 · Planes ───────────────── */
-  .plans {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-5);
-  }
-  .plan {
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-  }
-  .plan--pro {
-    border-color: var(--fill-emerald-border);
-    background: var(--surface-alt);
-  }
-  .plan-badge {
-    position: absolute;
-    top: var(--space-5);
-    right: var(--space-5);
-    padding: 4px var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--fill-emerald);
-    color: var(--presu-emerald);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-  }
-  .plan h3 {
-    margin: 0 0 var(--space-1);
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--text-h2);
-    color: var(--text-primary);
-  }
-  .plan-tag {
-    margin: 0 0 var(--space-5);
-    font-size: var(--text-body);
-    color: var(--text-secondary);
-  }
-  /* El precio. Grande pero no gritado: acá no es un muro —nada se bloquea— sino la
-     prueba de que lo gratis es real. Solo se ve qué es gratis cuando se ve qué se paga. */
-  .plan-price {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-body);
-    color: var(--text-secondary);
-  }
-  .plan-price strong {
-    font-size: var(--text-h3);
-    color: var(--text-primary);
-  }
-  .plan-price-alt,
-  .plan-pay {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-label);
-    color: var(--text-secondary);
-  }
-  /* Los medios de pago van pegados al precio a propósito: en Colombia la mayoría no
-     tiene tarjeta de crédito, y no decirlo hace que el precio se lea como inalcanzable. */
-  .plan-pay {
-    margin-bottom: var(--space-5);
-    color: var(--text-primary);
-  }
-  .plan-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-  .plan-list li {
-    position: relative;
-    padding-left: var(--space-6);
-    font-size: var(--text-body);
-    color: var(--text-secondary);
-  }
-  .plan-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.35em;
-    width: 14px;
-    height: 8px;
-    border-left: 2px solid var(--presu-emerald);
-    border-bottom: 2px solid var(--presu-emerald);
-    transform: rotate(-45deg);
-  }
-  .offer {
-    text-align: center;
-    max-width: 620px;
-    margin: 0 auto;
-    padding: var(--space-6);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-  .os-eb {
-    display: inline-block;
-    margin-bottom: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--presu-emerald);
-  }
-  .offer-lead {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-body-lg);
-    color: var(--text-primary);
-  }
-  .offer-lead strong {
-    color: var(--presu-emerald);
-  }
-  .offer-note {
-    margin: 0;
-    font-size: var(--text-caption);
-    color: var(--text-tertiary);
-  }
-  .offer-stack {
-    list-style: none;
-    margin: var(--space-5) auto;
-    padding: 0;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    text-align: left;
-  }
-  .offer-stack li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    font-size: var(--text-body);
-    line-height: var(--leading-snug);
-    color: var(--text-secondary);
-  }
-  .offer-stack strong {
-    color: var(--text-primary);
-    font-weight: var(--weight-semibold);
-  }
-  .os-ic {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: var(--radius-full);
-    background: rgba(52, 211, 153, 0.15);
-    color: var(--presu-emerald);
-  }
-  .os-tag {
-    flex-shrink: 0;
-    margin-top: 1px;
-    padding: 2px 9px;
-    border-radius: var(--radius-full);
-    background: var(--presu-emerald);
-    color: var(--text-on-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    line-height: 1.5;
-  }
-
   /* ───────────────── 9 · CTA / Waitlist ───────────────── */
   .cta-glow {
     position: absolute;
@@ -1457,26 +1019,26 @@ const faqs = [
     pointer-events: none;
     z-index: 0;
   }
-  #waitlist .sec-head {
+  :global(#waitlist) .sec-head {
     position: relative;
     z-index: 1;
     text-align: center;
     margin: 0 auto;
   }
-  #waitlist .proof {
+  /* El cierre, todo centrado: el rótulo, el titular y el formulario (H-10 de la crítica). */
+  :global(#waitlist .ds-section__eyebrow) {
+    text-align: center;
+  }
+  :global(#waitlist) .proof {
     justify-content: center;
   }
 
+  /* Sin tarjeta: el formulario del cierre se ve igual que el del hero. */
   .formcard {
     position: relative;
     z-index: 1;
     max-width: 520px;
     margin: 0 auto;
-    padding: var(--space-6);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
   }
   .segmented {
     display: flex;
@@ -1732,24 +1294,33 @@ const faqs = [
 
   /* ───────────────── Responsive ───────────────── */
   @media (max-width: 960px) {
-    .hero-grid {
+    .dolor-cabeza {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .dolor-escena {
+      justify-self: center;
+      max-width: 300px;
+    }
+    .hero-escena img {
+      max-width: 400px;
+    }
+    .hero-grid,
+    .verbo {
       grid-template-columns: 1fr;
       gap: var(--space-10);
     }
     .hero-viz {
       order: 2;
     }
-  }
-
-  @media (max-width: 720px) {
-    .cards,
-    .steps,
-    .plans,
-    .panel-cols {
+    .verbo:nth-child(even) {
       grid-template-columns: 1fr;
     }
-    .panel-cols {
-      gap: var(--space-6);
+    .verbo:nth-child(even) .verbo__texto {
+      order: 0;
+    }
+    .dolores {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -1763,28 +1334,25 @@ const faqs = [
     .capture-btn {
       width: 100%;
     }
-    .cd-u {
-      min-width: 0;
-      flex: 1;
+    .dolores {
+      grid-template-columns: 1fr;
     }
-    .cd-u b {
-      font-size: 1.7rem;
-    }
-    .cd-sep {
-      display: none;
+    .verbos {
+      gap: var(--space-16);
     }
     .sec-head h2,
-    .privacy h2,
-    .b2b h2 {
+    .privacy h2 {
       font-size: var(--text-h2);
+    }
+    .privacy {
+      padding: var(--space-10) var(--space-5);
     }
   }
 </style>
 
 <script>
   import { apiBase } from '../scripts/api.js';
-  import { send, isNuevaOla, enterNuevaOla } from '../scripts/waitlist.js';
-  import { BETA, target, parts } from '../scripts/countdown.js';
+  import { send } from '../scripts/waitlist.js';
 
   const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -2007,47 +1575,6 @@ const faqs = [
     }
   });
 
-  // ── Countdown: usa las funciones puras portadas (BETA/target/parts) ──
-  (function () {
-    const cd = document.getElementById('countdown');
-    if (!cd) return;
-    const dEl = document.getElementById('cd-d');
-    const hEl = document.getElementById('cd-h');
-    const mEl = document.getElementById('cd-m');
-    const sEl = document.getElementById('cd-s');
-    const pad = (n: number) => String(n).padStart(2, '0');
-    let timer: number;
-    if (Date.now() >= BETA) enterNuevaOla(); // si la beta ya cerró, arranca en modo Nueva Ola
-    const tick = () => {
-      const now = Date.now();
-      if (now >= BETA) enterNuevaOla(); // idempotente
-      const diff = target(now) - now;
-      if (diff <= 0) {
-        cd.classList.add('is-live');
-        [dEl, hEl, mEl, sEl].forEach((e) => e && (e.textContent = '00'));
-        clearInterval(timer);
-        return;
-      }
-      const p = parts(diff);
-      if (dEl) dEl.textContent = pad(p.d);
-      if (hEl) hEl.textContent = pad(p.h);
-      if (mEl) mEl.textContent = pad(p.m);
-      if (sEl) {
-        const s = pad(p.s);
-        if (sEl.textContent !== s) {
-          sEl.textContent = s;
-          if (!REDUCE) {
-            sEl.classList.remove('cd-flip');
-            void sEl.offsetWidth; // reinicia la animación
-            sEl.classList.add('cd-flip');
-          }
-        }
-      }
-    };
-    tick();
-    timer = window.setInterval(tick, 1000);
-  })();
-
   // ── Micro-feedback en formularios ──
   function shakeErr(el: HTMLInputElement) {
     el.classList.add('err');
@@ -2079,6 +1606,7 @@ const faqs = [
     const heroOk = document.getElementById('hero-ok') as HTMLElement;
     heroForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if ((heroForm as any).botcheck?.value) return;
       const email = heroEmail.value.trim();
       if (!EMAIL_RE.test(email)) {
         heroErr.textContent = 'Revisa el correo —parece que le falta algo.';
@@ -2089,22 +1617,22 @@ const faqs = [
       }
       heroErr.style.display = 'none';
       btnLoading(heroForm, true);
-      const late = isNuevaOla();
+      // `origen: 'tanda2'`: es lo que producción mandó siempre desde el hero (la portada vieja
+      // pasaba a «Nueva Ola» con la cuenta regresiva vencida). El Worker cuenta la cohorte con él
+      // (`cohortOf`, worker/waitlist.js) y el panel la segmenta (admin.astro): no se cambia.
       tsTokenReady('ts-hero').then((tok) => send(
-        { perfil: 'persona', correo: email, origen: late ? 'tanda2' : 'hero', ref: REF, turnstile: tok },
+        { perfil: 'persona', correo: email, origen: 'tanda2', ref: REF, turnstile: tok },
         (res) => {
           heroForm.style.display = 'none';
-          if (late) {
-            heroOk.querySelector('strong')!.textContent = '¡Listo, estás en la Nueva Ola! 🌊';
-            heroOk.querySelector('span span')!.textContent =
-              'Te avisamos apenas abramos cupos. Comparte tu link para subir en la fila.';
-          }
+          heroOk.querySelector('strong')!.textContent = '¡Listo, ya estás dentro!';
+          heroOk.querySelector('span span')!.textContent =
+            'Te avisamos apenas abramos cupos. Comparte tu link para subir en la fila.';
           heroOk.classList.remove('hidden');
           heroOk.classList.add('pop-in');
           if (res && (res as any).ref) heroOk.insertAdjacentHTML('afterend', referralCTA((res as any).ref));
           bumpCount();
           celebrate();
-          track('persona', late ? 'tanda2' : 'hero');
+          track('persona', 'tanda2');
           openConnect(email, (res as any)?.st);
         },
         () => {
@@ -2116,9 +1644,8 @@ const faqs = [
         () => {
           heroForm.style.display = 'none';
           heroOk.querySelector('strong')!.textContent = '¡Ya estás inscrito! 🎉';
-          heroOk.querySelector('span span')!.textContent = late
-            ? 'Si eres pionero, ya tienes acceso (revisa tu correo 📩).'
-            : 'Ese correo ya está inscrito. Te avisamos primero cuando abramos.';
+          heroOk.querySelector('span span')!.textContent =
+            'Ese correo ya está inscrito. Te avisamos primero cuando abramos.';
           heroOk.classList.remove('hidden');
           heroOk.classList.add('pop-in');
           openConnect(email);
@@ -2127,58 +1654,28 @@ const faqs = [
     });
   }
 
-  // ── Formulario completo (Nueva Ola) ──
+  // ── El formulario del cierre: el mismo del hero (solo el correo) ──
   const form = document.getElementById('waitlist-form') as HTMLFormElement | null;
   if (form) {
-    const empresaFields = document.getElementById('empresa-fields') as HTMLElement;
-    const empresaInput = document.getElementById('empresa') as HTMLInputElement;
-    const syncPerfil = () => {
-      const esEmpresa =
-        (form.querySelector('input[name=perfil]:checked') as HTMLInputElement).value === 'empresa';
-      empresaFields.classList.toggle('hidden', !esEmpresa);
-      if (empresaInput) empresaInput.required = esEmpresa;
-    };
-    form.querySelectorAll('input[name=perfil]').forEach((r) => r.addEventListener('change', syncPerfil));
-    document.querySelectorAll('[data-perfil=empresa]').forEach((a) => {
-      a.addEventListener('click', () => {
-        (form.querySelector('input[name=perfil][value=empresa]') as HTMLInputElement).checked = true;
-        syncPerfil();
-      });
-    });
-    const showError = (id: string, show: boolean) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = show ? 'block' : 'none';
-    };
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    const emailErr = document.getElementById('email-err') as HTMLElement;
+    const wlErr = document.getElementById('wl-err') as HTMLElement;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if ((form as any).botcheck.value) return;
-      const email = (form as any).email.value.trim();
-      const emailOk = EMAIL_RE.test(email);
-      const consentOk = (form as any).consent.checked;
-      showError('email-err', !emailOk);
-      showError('consent-err', !consentOk);
-      if (!emailOk) {
-        shakeErr((form as any).email);
-        (form as any).email.focus();
+      const email = emailInput.value.trim();
+      if (!EMAIL_RE.test(email)) {
+        emailErr.style.display = 'block';
+        shakeErr(emailInput);
+        emailInput.focus();
         return;
       }
-      if (!consentOk) {
-        (form as any).consent.focus();
-        return;
-      }
-      showError('wl-err', false);
+      emailErr.style.display = 'none';
+      wlErr.style.display = 'none';
       btnLoading(form, true);
-      const perfil = (form.querySelector('input[name=perfil]:checked') as HTMLInputElement).value;
+      // Lo mismo que el hero: `origen: 'tanda2'` (la cohorte del Worker) y perfil persona.
       tsTokenReady('ts-wl').then((tok) => send(
-        {
-          perfil,
-          correo: email,
-          nombre: (form as any).nombre.value.trim(),
-          empresa: perfil === 'empresa' ? (form as any).empresa.value.trim() : '',
-          empleados: perfil === 'empresa' ? (form as any).empleados.value.trim() : '',
-          ref: REF,
-          turnstile: tok,
-        },
+        { perfil: 'persona', correo: email, origen: 'tanda2', ref: REF, turnstile: tok },
         (res) => {
           form.classList.add('hidden');
           const s = document.getElementById('waitlist-success')!;
@@ -2187,13 +1684,13 @@ const faqs = [
           if (res && (res as any).ref) s.insertAdjacentHTML('beforeend', referralCTA((res as any).ref));
           bumpCount();
           celebrate();
-          track(perfil, 'form');
+          track('persona', 'form');
           openConnect(email, (res as any)?.st);
         },
         () => {
           btnLoading(form, false);
           tsReset('ts-wl');
-          showError('wl-err', true);
+          wlErr.style.display = 'block';
         },
         () => {
           const s = document.getElementById('waitlist-success')!;
@@ -2231,26 +1728,4 @@ const faqs = [
     reveals.forEach((el) => el.classList.add('in'));
   }
 
-  // ── Count-up de cifras al entrar en viewport (hero + secciones inferiores) ──
-  const figSel = '.stat-card__value, .presu-showcase .sv';
-  if (!REDUCE) {
-    if ('IntersectionObserver' in window) {
-      const io2 = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              countUp(en.target as HTMLElement);
-              io2.unobserve(en.target);
-            }
-          });
-        },
-        { threshold: 0.4 }
-      );
-      document.querySelectorAll<HTMLElement>(figSel).forEach((el) => io2.observe(el));
-      // Red de seguridad: si el observer no dispara, cuenta igual.
-      setTimeout(() => document.querySelectorAll<HTMLElement>(figSel).forEach(countUp), 1600);
-    } else {
-      document.querySelectorAll<HTMLElement>(figSel).forEach(countUp);
-    }
-  }
 </script>

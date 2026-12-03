@@ -36,58 +36,37 @@ const html = hayBuild ? readFileSync(INDEX, 'utf8') : '';
 /** Lo que nombra al celular, en cualquiera de sus formas. */
 const CELULAR = /celular|móvil|movil|sincroniz/i;
 
-/** Las clases exactas de cada tarjeta, tal como salen en el HTML construido. */
-const GRATIS = 'plan reveal';
-const PAGO = 'plan plan--pro reveal';
-
 /**
- * Saca los beneficios (uno por `<li>`) de una de las dos tarjetas de plan.
- *
- * Ancla en el atributo `class="…"` COMPLETO y no en el nombre suelto de la clase.
- * Astro incrusta el CSS en la misma página, así que buscar `plan--pro` a secas cae
- * primero en la regla `.plan--pro{…}` del `<style>` y de ahí el siguiente
- * `plan-list` es el del plan GRATIS — o sea que el guardia terminaba revisando la
- * tarjeta equivocada. Pasó al escribirlo: el test se cayó contra una web correcta.
- *
- * Devuelve null si no encuentra la estructura, y el test lo trata como FALLA, no
- * como "no aplica": un rediseño que renombre las clases dejaría este guardia
- * pasando en vacío, que es la forma clásica de que un test deje de proteger.
+ * Desde la portada que vende (#39, CA8 y CA15) la portada no habla de pagos ni de planes:
+ * está a un clic de /movil, la Marketing URL. Así no puede atar el celular a un pago. Lo
+ * que este guardia cuida ahora es eso: ni tarjetas de plan, ni una palabra de cobro.
  */
-function beneficiosDe(claseTarjeta) {
-  const i = html.indexOf(`class="${claseTarjeta}"`);
-  if (i < 0) return null;
-  const ul = html.indexOf('class="plan-list"', i);
-  if (ul < 0) return null;
-  const fin = html.indexOf('</ul>', ul);
-  if (fin < 0) return null;
-  return [...html.slice(ul, fin).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) =>
-    m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-  );
+const PLATA = /\b(pago|pagar|precio|tarifa|pionero|suscripci)/i;
+
+function textoVisible() {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
 }
 
-describe('el celular es gratis, y la portada tiene que decirlo (App Store 3.1.1)', () => {
+describe('la portada no ata el celular a un pago (App Store 3.1.1)', () => {
   it('el build existe (si esto falla, corre `npm run build` primero)', () => {
     expect(hayBuild, `falta ${INDEX} — este test revisa el HTML construido`).toBe(true);
   });
 
-  it('encuentra las dos tarjetas de plan, con beneficios (si falla, cambió el marcado)', () => {
-    expect(beneficiosDe(GRATIS)?.length, 'no encontré beneficios en la tarjeta del plan gratis').toBeGreaterThan(0);
-    expect(beneficiosDe(PAGO)?.length, 'no encontré beneficios en la tarjeta del plan pago').toBeGreaterThan(0);
+  it('la portada no tiene tarjetas de plan (CA8)', () => {
+    expect(html).not.toMatch(/class="plan( |")/);
+    expect(html).not.toMatch(/class="plan plan--pro/);
   });
 
-  it('el plan DE PAGO no ofrece el celular ni la sincronización', () => {
-    const culpables = beneficiosDe(PAGO).filter((b) => CELULAR.test(b));
-    expect(
-      culpables,
-      'la tarjeta de pago volvió a listar el celular: eso es lo que Apple rechazó dos veces',
-    ).toEqual([]);
+  it('ninguna frase de la portada habla de cobrar (CA15)', () => {
+    expect(textoVisible().match(PLATA)?.[0] ?? null).toBeNull();
   });
 
-  it('el plan GRATIS sí ofrece el celular', () => {
-    expect(
-      beneficiosDe(GRATIS).filter((b) => CELULAR.test(b)).length,
-      'el celular desapareció del plan gratis: o se movió al pago, o se borró sin querer',
-    ).toBeGreaterThan(0);
+  it('la portada sí nombra el celular (si no, este guardia no mide nada)', () => {
+    expect(textoVisible()).toMatch(CELULAR);
   });
 
   /**

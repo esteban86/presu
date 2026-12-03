@@ -15,56 +15,22 @@
       "url": "https://presu.io/",
       "name": "Presu",
       "inLanguage": "es-CO",
-      "publisher": { "@id": "https://asimetrica.co/#organization" }
+      "publisher": {
+        "@id": "https://asimetrica.co/#organization"
+      }
     },
     {
       "@type": "SoftwareApplication",
       "@id": "https://presu.io/#app",
       "name": "Presu",
       "applicationCategory": "FinanceApplication",
-      "operatingSystem": "macOS, Windows",
+      "operatingSystem": "macOS, Windows, iOS",
       "inLanguage": "es-CO",
       "url": "https://presu.io/",
       "image": "https://presu.io/presu-og.png",
-      "description": "Presu reúne los gastos de tus bancos colombianos, los organiza solos y te muestra a dónde se va tu plata. Local-first y con cifrado de extremo a extremo: la llave se queda en tus dispositivos.",
-      "publisher": { "@id": "https://asimetrica.co/#organization" },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "COP",
-        "description": "Empieza gratis con importación manual y panel básico."
+      "publisher": {
+        "@id": "https://asimetrica.co/#organization"
       }
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://presu.io/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "¿Es seguro? ¿Dónde quedan mis datos?",
-          "acceptedAnswer": { "@type": "Answer", "text": "En tu computador. Presu es local-first: tu base de datos vive en tu equipo, no en un servidor nuestro. Si activas la sincronización para usar Presu también en el celular —que es gratis—, tus movimientos viajan cifrados de extremo a extremo —como en WhatsApp—: la llave se queda en tus dispositivos y en el servidor no hay nada legible, ni para nosotros." }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Necesito dar la clave de mi banco?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Presu no se conecta a tu banca en línea ni te pide usuario o clave. Solo importas el PDF de tu extracto (o un pantallazo) y Presu lo lee." }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué bancos sirven?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Hoy: Bancolombia, Nu, Davivienda y RappiCard. Seguimos sumando más." }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Tiene costo?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Al instalar Presu en tu computador tienes un mes con todo encendido, sin tarjeta. Después sigues gratis para siempre, con tu historial, tus presupuestos, la categorización con inteligencia artificial y Presu en el celular sincronizado con tu computador. Lo único que se apaga es que tu correo traiga los movimientos solo." }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Funciona en Mac, Windows o celular?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Hoy funciona en computador, Mac y Windows. La versión para celular está en camino —te avisamos cuando esté lista." }
-        }
-      ]
     }
   ]
 }
