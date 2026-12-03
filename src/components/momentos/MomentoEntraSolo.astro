@@ -518,11 +518,13 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
   .momento.animada .total__marca {
     animation: es-marca-total var(--ciclo) linear infinite both;
   }
+  /* `!important`: el atajo `animation:` de cada pieza vuelve a poner «running» y le ganaría por
+     especificidad; así la pieza queda quieta hasta que entra a la vista (`.corre`). */
   .momento.animada * {
-    animation-play-state: paused;
+    animation-play-state: paused !important;
   }
   .momento.animada.corre * {
-    animation-play-state: running;
+    animation-play-state: running !important;
   }
 
   /* 0–0,4 s quieto · 0,4 s llega el aviso · 1,2 s marca el monto · 1,65 s marca el comercio ·
@@ -530,6 +532,15 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
      4,4 s el total rueda · 8,8 s se funde y vuelve a empezar. */
   @keyframes es-app {
     0%,
+    1% {
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+    2%,
+    3% {
+      opacity: 0;
+      animation-timing-function: ease-out;
+    }
     5% {
       opacity: 1;
       animation-timing-function: ease-out;
@@ -540,21 +551,18 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
       animation-timing-function: ease-in-out;
     }
     36%,
-    88% {
-      opacity: 1;
-      animation-timing-function: ease-in;
-    }
-    92% {
-      opacity: 0;
-      animation-timing-function: ease-out;
-    }
-    97%,
     100% {
       opacity: 1;
     }
   }
   @keyframes es-aviso {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 0;
+      transform: translateY(15.5em) scale(0.9);
+    }
+    2.5%,
     4% {
       opacity: 0;
       transform: translateY(-120%) scale(0.97);
@@ -573,7 +581,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-marca-monto {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: scaleX(1);
+    }
+    2.5%,
     12% {
       transform: scaleX(0);
       animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -584,7 +597,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-marca-comercio {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: scaleX(1);
+    }
+    2.5%,
     16.5% {
       transform: scaleX(0);
       animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -595,7 +613,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-se-apaga {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 0.16;
+    }
+    2.5%,
     22% {
       opacity: 1;
       animation-timing-function: ease-in-out;
@@ -606,7 +629,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-se-apaga-poco {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 0.4;
+    }
+    2.5%,
     22% {
       opacity: 1;
       animation-timing-function: ease-in-out;
@@ -617,7 +645,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-baja {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: none;
+    }
+    2.5%,
     30.5% {
       transform: translateY(calc(-1 * var(--fila)));
       animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
@@ -628,7 +661,13 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-entra {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 1;
+      transform: none;
+    }
+    2.5%,
     32% {
       opacity: 0;
       transform: translateY(-1em) scale(0.97);
@@ -641,7 +680,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-inicial {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 0;
+    }
+    2.5%,
     38% {
       opacity: 1;
       animation-timing-function: ease-in;
@@ -652,7 +696,13 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-categoria-baldosa {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 1;
+      transform: none;
+    }
+    2.5%,
     38% {
       opacity: 0;
       transform: scale(0.55);
@@ -665,7 +715,13 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-categoria-texto {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 1;
+      transform: none;
+    }
+    2.5%,
     39% {
       opacity: 0;
       transform: translateX(-0.5em);
@@ -678,7 +734,13 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-marca-fila {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+    2.5%,
     35.5% {
       opacity: 1;
       transform: scaleX(0);
@@ -697,7 +759,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-total-antes {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: translateY(-110%);
+    }
+    2.5%,
     44% {
       transform: none;
       animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -708,7 +775,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-total-despues {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: none;
+    }
+    2.5%,
     44% {
       transform: translateY(110%);
       animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -719,7 +791,12 @@ const filaEstilo = (f: Fila) => `--c:${f.color}`;
     }
   }
   @keyframes es-marca-total {
+    /* Cuadro 0 = el final (H-02): con la pantalla fundida se vuelve al principio y se arma. */
     0%,
+    2% {
+      transform: rotate(-1.2deg) scaleX(1);
+    }
+    2.5%,
     42% {
       transform: rotate(-1.2deg) scaleX(1);
       animation-timing-function: ease-in;

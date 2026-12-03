@@ -48,11 +48,8 @@ const t = (id: string): string => {
 };
 
 // 2 · El dolor, en palabras de la persona. No afirma nada de la app.
+// El primero del dolor ya lo dice el titular del hero: acá van los otros tres, una sola vez.
 const dolores = [
-  {
-    titulo: 'Llega fin de mes y no cuadra',
-    texto: 'Te pagan, pagas, y a los pocos días ya no sabes en qué se te fue la plata.',
-  },
   {
     titulo: 'Pagas las tarjetas y no te sobra',
     texto: 'El extracto llega, lo pagas, y vuelves a empezar el mes corto.',
@@ -95,11 +92,6 @@ const verbos = [
   },
 ];
 
-// 6 · Lo que te llevas por entrar ahora. Sin cifras ni nada de plata (CA8, CA15); no afirma nada de la app.
-const loQueTeLlevas = [
-  { titulo: 'Entras primero', texto: 'Te escribimos apenas abra, antes que al resto.' },
-  { titulo: 'Ayudas a decidir qué sigue', texto: 'Nos ayudas a decidir qué construimos después.' },
-];
 
 // 7 · Preguntas frecuentes. Las que afirman algo de la app salen del inventario; la de la
 // lista no afirma nada de la app. El JSON-LD de preguntas se arma de ESTA lista, así que no
@@ -162,8 +154,9 @@ const jsonLd = {
           <p class="capture-err" id="hero-err">Revisa el correo —parece que le falta algo.</p>
           <p class="capture-note">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            Te escribimos cuando abra · Sin spam
+            <span>Sin spam. Al unirte autorizas el tratamiento de tus datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </p>
+          <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         </form>
 
         <div class="capture-ok hidden" id="hero-ok" role="status">
@@ -202,9 +195,18 @@ const jsonLd = {
   <!-- ══════════════════ 2 · EL DOLOR ══════════════════ -->
   <Section eyebrow="Te suena">
     <div class="dolor-cabeza">
-      <div class="sec-head reveal">
-        <h2>No es que gastes de más. Es que <span class="mark">nunca lo ves</span> todo junto.</h2>
-        <p class="sec-lead">Y anotar cada cosa a mano no es vida.</p>
+      <div class="dolor-texto">
+        <div class="sec-head reveal">
+          <h2>No es que gastes de más. Es que <span class="mark">nunca lo ves</span> todo junto.</h2>
+        </div>
+        <div class="dolores">
+          {dolores.map((d) => (
+            <div class="card reveal">
+              <h3>{d.titulo}</h3>
+              <p>{d.texto}</p>
+            </div>
+          ))}
+        </div>
       </div>
       <figure class="dolor-escena reveal">
         <img
@@ -217,21 +219,13 @@ const jsonLd = {
         />
       </figure>
     </div>
-    <div class="dolores">
-      {dolores.map((d) => (
-        <div class="card reveal">
-          <h3>{d.titulo}</h3>
-          <p>{d.texto}</p>
-        </div>
-      ))}
-    </div>
   </Section>
 
   <!-- ══════════════════ 3 · TRES VERBOS ══════════════════ -->
   <Section id="como" eyebrow="Cómo funciona">
     <div class="sec-head reveal">
       <h2>Tú no anotas. Presu <span class="mark">hace el trabajo</span>.</h2>
-      <p class="sec-lead">Tres cosas, en el Mac y en el iPhone.</p>
+      <p class="sec-lead" data-afirma="como-lead">{t('como-lead')}</p>
     </div>
     <div class="verbos">
       {verbos.map((v) => (
@@ -257,7 +251,7 @@ const jsonLd = {
   <Section id="asi-se-ve" eyebrow="Así se ve Presu">
     <div class="sec-head reveal">
       <h2>Las pantallas <span class="mark">de la app</span>.</h2>
-      <p class="sec-lead">Con datos de ejemplo, en el Mac y en el iPhone.</p>
+      <p class="sec-lead">Pantallas de la app, con datos de ejemplo.</p>
     </div>
     <Galeria />
   </Section>
@@ -267,7 +261,9 @@ const jsonLd = {
     <div class="privacy reveal">
       <div class="privacy-glow" aria-hidden="true"></div>
       <h2 data-afirma="privacidad-titulo">Solo tú tienes la llave.</h2>
-      <p class="privacy-lead" data-afirma="privacidad-texto">{t('privacidad-texto')}</p>
+      <ul class="privacy-lista">
+        {['privacidad-1', 'privacidad-2', 'privacidad-3'].map((id) => <li data-afirma={id}>{t(id)}</li>)}
+      </ul>
       <div class="privacy-pills">
         <span class="ppill">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -283,34 +279,14 @@ const jsonLd = {
         </span>
       </div>
     </div>
-  </Section>
-
-  <!-- ══════════════════ 5 · FAMILIA (sin precio) ══════════════════ -->
-  <Section id="familia" eyebrow="Familia">
-    <div class="familia reveal">
-      <div class="familia__texto">
-        <h2>Si la plata es <span class="mark">de la casa</span>, también.</h2>
-        <p class="sec-lead" data-afirma="familia-texto">{t('familia-texto')}</p>
-      </div>
+    {/* Familia, compacta y junto a la privacidad: lo compartido también viaja cifrado. */}
+    <div id="familia" class="familia reveal">
+      <h3>Si la plata es <span class="mark">de la casa</span>, también.</h3>
+      <p data-afirma="familia-texto">{t('familia-texto')}</p>
     </div>
   </Section>
 
-  <!-- ══════════════════ 6 · LO QUE TE LLEVAS (sin cifras) ══════════════════ -->
-  <Section eyebrow="Por entrar ahora">
-    <div class="offer reveal">
-      <p class="offer-lead"><strong>Por entrar a la lista</strong>, te llevas esto:</p>
-      <ul class="offer-stack">
-        {loQueTeLlevas.map((b) => (
-          <li>
-            <span class="os-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
-            <span><strong>{b.titulo}</strong> — {b.texto}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </Section>
-
-  <!-- ══════════════════ 7 · PREGUNTAS ══════════════════ -->
+  <!-- ══════════════════ 6 · PREGUNTAS ══════════════════ -->
   <Section id="preguntas" eyebrow="Preguntas frecuentes">
     <div class="sec-head reveal">
       <h2>Lo que la gente nos pregunta.</h2>
@@ -322,12 +298,12 @@ const jsonLd = {
     </div>
   </Section>
 
-  <!-- ══════════════════ 8 · LA LISTA OTRA VEZ ══════════════════ -->
+  <!-- ══════════════════ 7 · LA LISTA OTRA VEZ ══════════════════ -->
   <Section id="waitlist" eyebrow="Lista de espera">
     <div class="cta-glow" aria-hidden="true"></div>
     <div class="sec-head reveal">
       <h2>Que el próximo fin de mes <span class="mark">no te tome</span> por sorpresa.</h2>
-      <p class="sec-lead" id="waitlist-lede">Déjanos tu correo y te avisamos apenas abramos. Sin spam.</p>
+      <p class="sec-lead" id="waitlist-lede">Déjanos tu correo: te avisamos apenas abramos y nos ayudas a decidir qué construimos después.</p>
       <div class="proof hidden" id="proof-wait">
         <span class="proof-dot" aria-hidden="true"></span><span class="avatars" aria-hidden="true"><i class="av"></i><i class="av"></i><i class="av"></i><i class="av"></i></span>
         <b class="count">—</b><span class="proof-txt">&nbsp;personas ya en la lista</span>
@@ -335,39 +311,23 @@ const jsonLd = {
     </div>
 
     <div class="formcard reveal">
-      <form id="waitlist-form" novalidate>
-        <fieldset class="segmented" id="perfil-group">
-          <legend>Soy</legend>
-          <label class="seg"><input type="radio" name="perfil" value="persona" checked /> <span>Persona</span></label>
-          <label class="seg"><input type="radio" name="perfil" value="empresa" /> <span>Empresa</span></label>
-        </fieldset>
-
-        <div class="field">
-          <label for="email">Correo <span aria-hidden="true" class="req">*</span></label>
-          <input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" required aria-required="true" />
-          <p class="err" id="email-err">Revisa el correo —parece que le falta algo.</p>
+      {/* El mismo formulario del hero (H-03 de la crítica): solo el correo. El Worker solo exige el
+          correo; la autorización de datos (Ley 1581) va en la misma línea corta en los dos. */}
+      <form id="waitlist-form" class="capture capture--cierre" novalidate>
+        <div class="capture-row">
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Tu correo" required aria-required="true" />
+          <button type="submit" class="capture-btn">Únete a la lista
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
         </div>
-
-        <div class="field">
-          <label for="nombre">Nombre <span class="opt">(opcional)</span></label>
-          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" />
-        </div>
-
-        <div id="empresa-fields" class="hidden">
-          <div class="field"><label for="empresa">Nombre de la empresa</label><input type="text" id="empresa" name="empresa" autocomplete="organization" placeholder="Tu empresa" /></div>
-          <div class="field"><label for="empleados">N.º aproximado de empleados</label><input type="number" id="empleados" name="empleados" min="1" inputmode="numeric" placeholder="Ej. 50" /></div>
-        </div>
-
-        <div class="field consent">
-          <input type="checkbox" id="consent" name="consent" required aria-required="true" />
-          <label for="consent">Autorizo el tratamiento de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</label>
-        </div>
-        <p class="err" id="consent-err">Solo falta tu visto bueno aquí para sumarte.</p>
-
+        <p class="capture-err" id="email-err">Revisa el correo —parece que le falta algo.</p>
+        <p class="capture-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>Sin spam. Al unirte autorizas el tratamiento de tus datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+          </p>
         <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         {TURNSTILE_SITE_KEY && <div id="ts-wl" class="cf-turnstile ts-widget" data-sitekey={TURNSTILE_SITE_KEY} data-size="flexible" data-appearance="interaction-only"></div>}
-        <button type="submit" class="capture-btn capture-btn--block">Únete a la lista de espera</button>
-        <p class="err err--center" id="wl-err">Algo falló de nuestro lado. Reintenta en un momento.</p>
+        <p class="capture-err" id="wl-err">Algo falló de nuestro lado. Reintenta en un momento.</p>
         <p class="form-foot"><span data-afirma="form-aparatos">{t('form-aparatos')}</span> · Presu, de Asimétrica</p>
       </form>
 
@@ -583,7 +543,7 @@ const jsonLd = {
   }
   .capture-note {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
     margin: var(--space-3) 0 0;
     font-size: var(--text-caption);
@@ -592,6 +552,23 @@ const jsonLd = {
   .capture-note svg {
     color: var(--presu-emerald);
     flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .capture-note a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .capture-note a:hover {
+    color: var(--text-primary);
+  }
+  /* El formulario del cierre: el mismo del hero, centrado bajo su titular. */
+  .capture--cierre {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .capture--cierre .form-foot {
+    text-align: center;
   }
 
   .capture-ok {
@@ -753,15 +730,20 @@ const jsonLd = {
   /* El dolor, con la escena del iPhone en la mesa al lado del titular. */
   .dolor-cabeza {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: 1.35fr 0.65fr;
     gap: var(--space-10);
-    align-items: center;
+    align-items: start;
+  }
+  .dolor-texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
   }
   .dolor-escena {
     margin: 0;
     justify-self: end;
     width: 100%;
-    max-width: 380px;
+    max-width: 340px;
   }
   .dolor-escena img {
     display: block;
@@ -801,8 +783,8 @@ const jsonLd = {
   /* ───────────────── 2 · El dolor ───────────────── */
   .dolores {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-5);
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
   }
 
   /* ───────────────── 3 · Tres verbos ───────────────── */
@@ -860,19 +842,25 @@ const jsonLd = {
     background: var(--presu-emerald);
   }
 
-  /* ───────────────── 5 · Familia ───────────────── */
+  /* ───────────────── Familia, compacta bajo la privacidad ───────────────── */
   .familia {
     max-width: 44rem;
+    margin: 0 auto;
+    text-align: center;
   }
-  .familia h2 {
-    margin: 0;
+  .familia h3 {
+    margin: 0 0 var(--space-2);
     font-family: var(--font-display);
     font-weight: var(--weight-bold);
-    font-size: var(--text-h1);
-    line-height: var(--leading-tight);
+    font-size: var(--text-h2);
     letter-spacing: var(--tracking-tight);
     color: var(--text-primary);
-    text-wrap: balance;
+  }
+  .familia p {
+    margin: 0;
+    font-size: var(--text-body-lg);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
   }
 
   .card {
@@ -964,17 +952,34 @@ const jsonLd = {
     letter-spacing: var(--tracking-tight);
     color: var(--text-primary);
   }
-  .privacy-lead {
+  /* Tres viñetas cortas, una idea cada una (H-09 de la crítica). */
+  .privacy-lista {
     position: relative;
+    list-style: none;
     margin: 0 auto var(--space-6);
-    max-width: 52ch;
+    padding: 0;
+    max-width: 46ch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    text-align: left;
+  }
+  .privacy-lista li {
+    position: relative;
+    padding-left: var(--space-6);
     font-size: var(--text-body-lg);
-    line-height: var(--leading-normal);
+    line-height: var(--leading-snug);
     color: var(--text-secondary);
   }
-  .privacy-lead strong {
-    color: var(--text-primary);
-    font-weight: var(--weight-semibold);
+  .privacy-lista li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--presu-emerald);
   }
   .privacy-pills {
     position: relative;
@@ -1000,85 +1005,6 @@ const jsonLd = {
     color: var(--presu-emerald);
   }
 
-  .offer {
-    text-align: center;
-    max-width: 620px;
-    margin: 0 auto;
-    padding: var(--space-6);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-  .os-eb {
-    display: inline-block;
-    margin-bottom: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    color: var(--presu-emerald);
-  }
-  .offer-lead {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-body-lg);
-    color: var(--text-primary);
-  }
-  .offer-lead strong {
-    color: var(--presu-emerald);
-  }
-  .offer-note {
-    margin: 0;
-    font-size: var(--text-caption);
-    color: var(--text-tertiary);
-  }
-  .offer-stack {
-    list-style: none;
-    margin: var(--space-5) auto;
-    padding: 0;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    text-align: left;
-  }
-  .offer-stack li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    font-size: var(--text-body);
-    line-height: var(--leading-snug);
-    color: var(--text-secondary);
-  }
-  .offer-stack strong {
-    color: var(--text-primary);
-    font-weight: var(--weight-semibold);
-  }
-  .os-ic {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: var(--radius-full);
-    background: rgba(52, 211, 153, 0.15);
-    color: var(--presu-emerald);
-  }
-  .os-tag {
-    flex-shrink: 0;
-    margin-top: 1px;
-    padding: 2px 9px;
-    border-radius: var(--radius-full);
-    background: var(--presu-emerald);
-    color: var(--text-on-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-mono);
-    text-transform: uppercase;
-    line-height: 1.5;
-  }
-
   /* ───────────────── 9 · CTA / Waitlist ───────────────── */
   .cta-glow {
     position: absolute;
@@ -1093,26 +1019,26 @@ const jsonLd = {
     pointer-events: none;
     z-index: 0;
   }
-  #waitlist .sec-head {
+  :global(#waitlist) .sec-head {
     position: relative;
     z-index: 1;
     text-align: center;
     margin: 0 auto;
   }
-  #waitlist .proof {
+  /* El cierre, todo centrado: el rótulo, el titular y el formulario (H-10 de la crítica). */
+  :global(#waitlist .ds-section__eyebrow) {
+    text-align: center;
+  }
+  :global(#waitlist) .proof {
     justify-content: center;
   }
 
+  /* Sin tarjeta: el formulario del cierre se ve igual que el del hero. */
   .formcard {
     position: relative;
     z-index: 1;
     max-width: 520px;
     margin: 0 auto;
-    padding: var(--space-6);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
   }
   .segmented {
     display: flex;
@@ -1380,8 +1306,7 @@ const jsonLd = {
       max-width: 400px;
     }
     .hero-grid,
-    .verbo,
-    .familia {
+    .verbo {
       grid-template-columns: 1fr;
       gap: var(--space-10);
     }
@@ -1395,7 +1320,7 @@ const jsonLd = {
       order: 0;
     }
     .dolores {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
     }
   }
 
@@ -1416,8 +1341,7 @@ const jsonLd = {
       gap: var(--space-16);
     }
     .sec-head h2,
-    .privacy h2,
-    .familia h2 {
+    .privacy h2 {
       font-size: var(--text-h2);
     }
     .privacy {
@@ -1682,6 +1606,7 @@ const jsonLd = {
     const heroOk = document.getElementById('hero-ok') as HTMLElement;
     heroForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if ((heroForm as any).botcheck?.value) return;
       const email = heroEmail.value.trim();
       if (!EMAIL_RE.test(email)) {
         heroErr.textContent = 'Revisa el correo —parece que le falta algo.';
@@ -1729,58 +1654,28 @@ const jsonLd = {
     });
   }
 
-  // ── Formulario completo (Nueva Ola) ──
+  // ── El formulario del cierre: el mismo del hero (solo el correo) ──
   const form = document.getElementById('waitlist-form') as HTMLFormElement | null;
   if (form) {
-    const empresaFields = document.getElementById('empresa-fields') as HTMLElement;
-    const empresaInput = document.getElementById('empresa') as HTMLInputElement;
-    const syncPerfil = () => {
-      const esEmpresa =
-        (form.querySelector('input[name=perfil]:checked') as HTMLInputElement).value === 'empresa';
-      empresaFields.classList.toggle('hidden', !esEmpresa);
-      if (empresaInput) empresaInput.required = esEmpresa;
-    };
-    form.querySelectorAll('input[name=perfil]').forEach((r) => r.addEventListener('change', syncPerfil));
-    document.querySelectorAll('[data-perfil=empresa]').forEach((a) => {
-      a.addEventListener('click', () => {
-        (form.querySelector('input[name=perfil][value=empresa]') as HTMLInputElement).checked = true;
-        syncPerfil();
-      });
-    });
-    const showError = (id: string, show: boolean) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = show ? 'block' : 'none';
-    };
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    const emailErr = document.getElementById('email-err') as HTMLElement;
+    const wlErr = document.getElementById('wl-err') as HTMLElement;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if ((form as any).botcheck.value) return;
-      const email = (form as any).email.value.trim();
-      const emailOk = EMAIL_RE.test(email);
-      const consentOk = (form as any).consent.checked;
-      showError('email-err', !emailOk);
-      showError('consent-err', !consentOk);
-      if (!emailOk) {
-        shakeErr((form as any).email);
-        (form as any).email.focus();
+      const email = emailInput.value.trim();
+      if (!EMAIL_RE.test(email)) {
+        emailErr.style.display = 'block';
+        shakeErr(emailInput);
+        emailInput.focus();
         return;
       }
-      if (!consentOk) {
-        (form as any).consent.focus();
-        return;
-      }
-      showError('wl-err', false);
+      emailErr.style.display = 'none';
+      wlErr.style.display = 'none';
       btnLoading(form, true);
-      const perfil = (form.querySelector('input[name=perfil]:checked') as HTMLInputElement).value;
+      // Lo mismo que el hero: `origen: 'tanda2'` (la cohorte del Worker) y perfil persona.
       tsTokenReady('ts-wl').then((tok) => send(
-        {
-          perfil,
-          correo: email,
-          nombre: (form as any).nombre.value.trim(),
-          empresa: perfil === 'empresa' ? (form as any).empresa.value.trim() : '',
-          empleados: perfil === 'empresa' ? (form as any).empleados.value.trim() : '',
-          ref: REF,
-          turnstile: tok,
-        },
+        { perfil: 'persona', correo: email, origen: 'tanda2', ref: REF, turnstile: tok },
         (res) => {
           form.classList.add('hidden');
           const s = document.getElementById('waitlist-success')!;
@@ -1789,13 +1684,13 @@ const jsonLd = {
           if (res && (res as any).ref) s.insertAdjacentHTML('beforeend', referralCTA((res as any).ref));
           bumpCount();
           celebrate();
-          track(perfil, 'form');
+          track('persona', 'form');
           openConnect(email, (res as any)?.st);
         },
         () => {
           btnLoading(form, false);
           tsReset('ts-wl');
-          showError('wl-err', true);
+          wlErr.style.display = 'block';
         },
         () => {
           const s = document.getElementById('waitlist-success')!;
