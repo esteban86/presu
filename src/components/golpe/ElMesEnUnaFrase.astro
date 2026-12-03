@@ -1,13 +1,14 @@
 ---
 // ElMesEnUnaFrase.astro — el golpe del hero de la portada (#39).
 //
-// Una sola idea, contada con el scroll:
+// Una sola idea, que corre sola al cargar (unos 7 s) y deja la página bajar normal:
 //   A · el ruido: tu plata te habla todo el día (avisos por SMS, correos, líneas de extracto), regada;
 //   B · el marcador de Presu cruza la pantalla y cada aviso que toca pierde el ruido y se vuelve
 //       un movimiento limpio, con su categoría;
 //   C · la lista se recoge en UNA frase: el veredicto del mes, con el marcador bajo la cifra;
 //   D · la acción: «quiero saber esto de mi mes» (el formulario llega por el slot `accion`).
-// El efecto grande pasa una vez (al bajar), no se repite solo.
+// El efecto pasa una vez. Si la persona toca, baja o teclea antes de que termine, salta al final
+// (nunca la frena). «Ver otra vez» lo repite.
 //
 // Las cifras salen de `src/data/momentos.json` (`delMes` y `ritmo.veredicto`), que escribe
 // `scripts/actualizar-datos-de-la-demo.mjs` desde la base de demostración de la app.
@@ -104,7 +105,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     <div class="titular titular--a" data-titular="a">
       <p class="titular__antes">Tu plata te habla todo el día.</p>
       <h1>Por mensaje, por correo, en PDF.<br /><span class="titular__duro">Y a fin de mes no sabes cómo vas.</span></h1>
-      <p class="pista" aria-hidden="true">Baja <span>↓</span></p>
     </div>
 
     <!-- B · Presu lo lee -->
@@ -119,7 +119,10 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       <p class="final__frase" data-demo>
         {antes}<span class="final__cifra"><span data-cifra data-hasta={numeroDeLaCifra}>{cifra.text}</span><i class="final__marca" data-marca></i></span>{despues}
       </p>
-      <p class="final__eso">Eso es lo que Presu te dice, sin que anotes nada.</p>
+      <p class="final__eso">
+        Eso es lo que Presu te dice, sin que anotes nada.
+        <button type="button" class="otra-vez" data-otra-vez>↻ Ver otra vez</button>
+      </p>
 
       <div class="final__accion" data-form>
         <p class="final__pide">¿Quieres saber esto de tu mes?</p>
@@ -334,8 +337,8 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     stroke-width: 16;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
+    stroke-dasharray: 9999;
+    stroke-dashoffset: 9999;
     filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.55));
   }
 
@@ -388,22 +391,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   .subraya {
     position: relative;
     color: var(--verde);
-  }
-  .pista {
-    margin-top: 34px;
-    font-size: 0.85rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #71717a;
-  }
-  .pista span {
-    display: inline-block;
-    animation: baja 1.8s var(--ease-in-out, ease-in-out) infinite;
-  }
-  @keyframes baja {
-    50% {
-      transform: translateY(5px);
-    }
   }
 
   /* ── C + D · el cuadro final (también es el cuadro sin JS) ── */
@@ -478,19 +465,35 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     transform: none;
     margin: 0 auto 64px;
   }
-  .golpe:not(.anima) .pista {
+  .otra-vez {
+    display: none;
+    margin-left: 10px;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    color: #a1a1aa;
+    font: inherit;
+    font-size: 0.9em;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .otra-vez:hover {
+    color: var(--verde);
+  }
+  .golpe.anima .otra-vez {
+    display: inline;
+  }
+  .golpe.anima .otra-vez[hidden] {
     display: none;
   }
 
   /* ── con JS y movimiento: la secuencia ── */
-  .golpe.anima {
-    height: 440svh;
-  }
   .golpe.anima .golpe__escena {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding: 0;
+    /* lo que queda de la pantalla bajo el encabezado (que ocupa su lugar, ~70 px),
+       o lo que mida el cuadro final si no cabe (teléfonos bajitos) */
+    min-height: calc(100svh - 70px);
+    padding: 20px 20px 28px;
   }
   .golpe.anima .ruido,
   .golpe.anima .trazo,
@@ -502,12 +505,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   }
   .golpe.anima .final {
     z-index: 10;
-    position: absolute;
-    left: 50%;
-    /* medio de lo que queda bajo el encabezado fijo (64 px) */
-    top: calc(50% + 32px);
-    transform: translate(-50%, -50%);
-    width: min(980px, calc(100% - 40px));
   }
   .golpe.anima [data-titular],
   .golpe.anima .final > * {
@@ -537,9 +534,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     .titular::before {
       inset: -30% -20%;
       background: radial-gradient(closest-side, rgba(8, 8, 10, 0.97), rgba(8, 8, 10, 0.85) 65%, transparent);
-    }
-    .golpe.anima {
-      height: 400svh;
     }
   }
 </style>
@@ -580,6 +574,23 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     let W = 0;
     let H = 0;
     let fila = 0;
+    // Largo del trazo en píxeles de pantalla: con `non-scaling-stroke`, Chrome mide el guion en
+    // pantalla e ignora `pathLength`, y en una pantalla ancha asomaba la cola antes de tiempo.
+    let largo = 1000;
+    function medirTrazo() {
+      const ctm = trazo.getScreenCTM();
+      const total = trazo.getTotalLength();
+      if (!ctm || !total) return;
+      let suma = 0;
+      let prev: DOMPoint | null = null;
+      for (let k = 0; k <= 60; k++) {
+        const q = trazo.getPointAtLength((total * k) / 60).matrixTransform(ctm);
+        if (prev) suma += Math.hypot(q.x - prev.x, q.y - prev.y);
+        prev = q;
+      }
+      largo = Math.ceil(suma) + 40;
+      trazo.style.strokeDasharray = `${largo} ${largo}`;
+    }
 
     function medir() {
       W = escena.clientWidth;
@@ -590,6 +601,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       fila = angosto ? 62 : 66;
       const anchoFila = Math.min(angosto ? W - 40 : 460, W - 40);
       const arribaLista = H * (angosto ? 0.4 : 0.33);
+      medirTrazo();
       pos = notas.map((n, i) => {
         const b = base[i];
         const alto = n.offsetHeight;
@@ -611,13 +623,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       });
     }
 
-    let ultimo = -1;
-    function pintar() {
-      const r = raiz!.getBoundingClientRect();
-      const recorrido = raiz!.offsetHeight - H;
-      const p = clamp(-r.top / recorrido);
-      if (Math.abs(p - ultimo) < 0.0005) return;
-      ultimo = p;
+    function pintar(p: number) {
 
       // A · el dolor entra de una y sale al empezar el trazo
       tA.style.opacity = String(1 - tramo(p, 0.1, 0.17));
@@ -625,7 +631,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
 
       // el trazo: de izquierda a derecha entre p = 0,18 y 0,42
       const avance = tramo(p, 0.18, 0.42);
-      trazo.style.strokeDashoffset = String(1000 * (1 - avance));
+      trazo.style.strokeDashoffset = String(largo * (1 - avance));
       trazo.style.opacity = String(1 - tramo(p, 0.44, 0.52));
       // la punta sigue un poco después del trazo, para que las notas del borde derecho también se ordenen
       const puntaX = avance * (W + 120) - 60 + tramo(p, 0.42, 0.54) * W * 0.45;
@@ -649,6 +655,9 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
         const cara = n.firstElementChild as HTMLElement;
         const cruda = cara.children[0] as HTMLElement;
         const limpia = cara.children[1] as HTMLElement;
+
+        // A · los avisos van llegando mientras se lee el dolor, uno tras otro
+        const llega = suave(tramo(p, (i / notas.length) * 0.075, (i / notas.length) * 0.075 + 0.015));
 
         let x: number, y: number, rot: number, s: number, o: number;
         if (q.enLista) {
@@ -675,7 +684,8 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
           s *= 1 - recoge * 0.35;
           o *= 1 - recoge;
         }
-        n.style.opacity = String(o);
+        y += (1 - llega) * 18;
+        n.style.opacity = String(o * llega);
         n.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`;
       });
 
@@ -701,25 +711,94 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       form.style.transform = `translateY(${(1 - suave(pide)) * 20}px)`;
     }
 
-    medir();
-    notas.forEach((n) => (n.dataset.w = String(n.offsetWidth)));
-    pintar();
-    let pendiente = false;
-    const pedir = () => {
-      if (pendiente) return;
-      pendiente = true;
-      requestAnimationFrame(() => {
-        pendiente = false;
-        pintar();
-      });
+    // El reloj: segundos → avance p. El dolor se lee ~2 s mientras llegan los avisos; el marcador
+    // ordena en ~2,4 s; la frase y la acción entran en ~1,9 s.
+    const TRAMOS: [number, number][] = [
+      [0, 0],
+      [2.2, 0.09],
+      [2.8, 0.18],
+      [5.2, 0.6],
+      [6.8, 0.9],
+      [7.1, 1],
+    ];
+    const FIN = TRAMOS[TRAMOS.length - 1][0];
+    const avanceEn = (t: number) => {
+      for (let k = 1; k < TRAMOS.length; k++) {
+        const [t1, p1] = TRAMOS[k];
+        const [t0, p0] = TRAMOS[k - 1];
+        if (t <= t1) return lerp(p0, p1, (t - t0) / (t1 - t0));
+      }
+      return 1;
     };
-    window.addEventListener('scroll', pedir, { passive: true });
+
+    let t = 0;
+    let ritmo = 1;
+    let corriendo = false;
+    let antes = 0;
+    const otraVez = raiz.querySelector<HTMLButtonElement>('[data-otra-vez]')!;
+
+    function cuadro(ahora: number) {
+      // Un hueco largo (pestaña en segundo plano) no adelanta la historia; un teléfono lento, sí.
+      const dt = Math.min(ahora - antes, 250) / 1000;
+      antes = ahora;
+      t = Math.min(FIN, t + dt * ritmo);
+      pintar(avanceEn(t));
+      if (t < FIN) requestAnimationFrame(cuadro);
+      else terminar();
+    }
+
+    // Si la persona toca, baja o teclea, la historia corre al final en medio segundo.
+    const adelantar = () => {
+      if (!corriendo) return;
+      ritmo = Math.max(ritmo, (FIN - t) / 0.5);
+    };
+    const GESTOS = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll'] as const;
+
+    function empezar() {
+      t = 0;
+      ritmo = 1;
+      corriendo = true;
+      otraVez.hidden = true;
+      GESTOS.forEach((g) => window.addEventListener(g, adelantar, { passive: true }));
+      antes = performance.now();
+      requestAnimationFrame(cuadro);
+    }
+    function terminar() {
+      corriendo = false;
+      otraVez.hidden = false;
+      GESTOS.forEach((g) => window.removeEventListener(g, adelantar));
+    }
+
+    otraVez.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // el clic que la pide no la adelanta: los gestos se escuchan desde el cuadro siguiente
+      requestAnimationFrame(empezar);
+    });
+
     window.addEventListener('resize', () => {
       notas.forEach((n) => (n.style.width = ''));
       medir();
       notas.forEach((n) => (n.dataset.w = String(n.offsetWidth)));
-      ultimo = -1;
-      pintar();
+      pintar(avanceEn(t));
     });
+
+    const arrancar = () => {
+      medir();
+      notas.forEach((n) => (n.dataset.w = String(n.offsetWidth)));
+      // Quien llega ya abajo (un enlace a #lista, o volver atrás) ve el cuadro final, sin película.
+      if (window.scrollY > 40 || raiz.getBoundingClientRect().bottom < 0) {
+        t = FIN;
+        pintar(1);
+        terminar();
+        return;
+      }
+      pintar(0);
+      empezar();
+    };
+    // Primer cuadro ya: solo el dolor, sin avisos (todavía no llegan).
+    medir();
+    pintar(0);
+    // Las medidas dependen de las letras: se vuelven a tomar cuando cargan, como mucho 600 ms.
+    Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 600))]).then(arrancar);
   }
 </script>
