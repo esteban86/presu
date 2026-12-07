@@ -8,6 +8,8 @@ export interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  /** El texto alternativo de `ogImage`: cambia con ella. */
+  ogImageAlt?: string;
   /** Encabezado sin nada que lleve a comprar. Ver el porqué en Header.astro. */
   sinVenta?: boolean;
 }
@@ -16,6 +18,7 @@ const {
   title,
   description = 'Presu — tus gastos personales, claros.',
   ogImage = 'https://presu.io/presu-og.png',
+  ogImageAlt = 'Presu — tus gastos personales, claros',
   sinVenta = false,
 } = Astro.props;
 // URL canónica limpia: contra Astro.site (siempre presu.io, nunca el host de staging)
@@ -46,14 +49,14 @@ const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, '').replace
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Presu — tus gastos personales, claros" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:url" content={canonical} />
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="Presu — tus gastos personales, claros" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />

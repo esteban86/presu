@@ -80,3 +80,38 @@ describe('/abrir/* (respaldo)', () => {
     expect(plantilla).not.toMatch(/\$\s?\d|Presu\s+Pro\b|Plan\s+completo|suscri|\bcompra/i);
   });
 });
+
+/**
+ * La vista previa de la invitación a un hogar (#7512 del repo de la app): el enlace que se manda por
+ * WhatsApp es `https://presu.io/abrir/unirse#…`, y la vista previa sale de las etiquetas OG de esta
+ * página. La llave de la invitación va después del `#`, que nunca llega al servidor: la vista
+ * previa es fija y no puede nombrar el hogar ni a quien invita.
+ */
+describe('/abrir/unirse (vista previa de la invitación a un hogar)', () => {
+  const fuente = readFileSync(join(RAIZ, 'src', 'pages', 'abrir', '[...ruta].astro'), 'utf8');
+  const PNG = join(RAIZ, 'public', 'og', 'invitacion-al-hogar.png');
+
+  it('trae su título, su descripción y su imagen', () => {
+    const bloque = fuente.match(/unirse: \{([\s\S]*?)\n {2}\},/)?.[1] ?? '';
+    expect(bloque).toMatch(/title: 'Te invitan a un hogar en Presu'/);
+    expect(bloque).toMatch(/description:\s+'Tú eliges qué compartes; por defecto, nada\./);
+    expect(bloque).toMatch(/ogImage: 'https:\/\/presu\.io\/og\/invitacion-al-hogar\.png'/);
+  });
+
+  it('la imagen es un PNG de 1200×630 que llega al build', () => {
+    const png = readFileSync(PNG);
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(existsSync(join(RAIZ, 'dist', 'og', 'invitacion-al-hogar.png'))).toBe(true);
+  });
+
+  it('las demás pantallas conservan la vista previa genérica', () => {
+    expect(fuente).toMatch(/title: 'Abre Presu en tu celular'/);
+    expect(fuente).toMatch(/description: 'Este enlace abre una pantalla de Presu en tu celular\.'/);
+  });
+
+  it('no lee nada de la consulta ni del enlace entero: solo el nombre de la pantalla', () => {
+    const codigo = fuente.split('---')[1].replace(/\/\/.*$/gm, '');
+    expect(codigo).not.toMatch(/Astro\.url|searchParams|Astro\.request/);
+  });
+});
