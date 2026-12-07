@@ -18,13 +18,34 @@ export const prerender = false;
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex');
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
+
+// La vista previa de un enlace que se comparte (WhatsApp, iMessage, Telegram) sale de estas
+// etiquetas. Una pantalla que se manda a otra persona trae la suya; las demás, la genérica.
+//
+// 🔴 La invitación a un hogar (`/abrir/unirse#i=…&s=…&de=…&e=…`, #7512 del repo de la app) lleva
+// su llave después del `#`, que el navegador nunca manda al servidor. Esta vista previa es FIJA:
+// no sabe ni nombra el hogar ni quién invita, y nada del fragmento pasa a la ruta ni a la consulta.
+const VISTAS_PREVIAS: Record<
+  string,
+  { title: string; description: string; ogImage: string; ogImageAlt: string }
+> = {
+  unirse: {
+    title: 'Te invitan a un hogar en Presu',
+    description:
+      'Tú eliges qué compartes; por defecto, nada. Abre el enlace en tu celular para entrar.',
+    ogImage: 'https://presu.io/og/invitacion-al-hogar.png',
+    ogImageAlt: 'Presu — te invitan a un hogar',
+  },
+};
+const GENERICA = {
+  title: 'Abre Presu en tu celular',
+  description: 'Este enlace abre una pantalla de Presu en tu celular.',
+};
+const pantalla = (Astro.params.ruta ?? '').replace(/\/+$/, '');
+const vistaPrevia = Object.hasOwn(VISTAS_PREVIAS, pantalla) ? VISTAS_PREVIAS[pantalla] : GENERICA;
 ---
 
-<Base
-  sinVenta
-  title="Abre Presu en tu celular"
-  description="Este enlace abre una pantalla de Presu en tu celular."
->
+<Base sinVenta {...vistaPrevia}>
   <main class="ab-wrap">
     <h1>Este enlace se abre en tu celular.</h1>
     <p>

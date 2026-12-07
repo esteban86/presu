@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  Fuente de public/og/invitacion-al-hogar.png: la vista previa (WhatsApp, iMessage, Telegram) del
+  enlace con que se invita a un hogar de Familia, `https://presu.io/abrir/unirse#…`.
+
+  🔴 Es una imagen FIJA, la misma para toda invitación. Lo que dice cuál es el hogar y quién invita
+  viaja después del `#`, que nunca llega al servidor: la vista previa no lo conoce ni debe nombrarlo.
+
+  Para rehacer el PNG (con `npm ci` hecho, desde la raíz del repo):
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+      --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+      --screenshot=public/og/invitacion-al-hogar.png \
+      "file://$PWD/scripts/og/invitacion-al-hogar.html"
+
+  El texto copia el de la app: la bandeja «Te invitan a un hogar» y la frase con que sale la
+  invitación (`mobile/src/familia/mensajes.ts` de esteban86/presu-desktop).
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-weight: 700;
+        src: url('../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Hanken Grotesk';
+        font-weight: 400;
+        src: url('../../node_modules/@fontsource/hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2');
+      }
+      @font-face {
+        font-family: 'JetBrains Mono';
+        font-weight: 500;
+        src: url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2');
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background:
+          radial-gradient(circle at 84% 26%, rgba(52, 211, 153, 0.22), transparent 46%),
+          radial-gradient(circle at 70% 100%, rgba(52, 211, 153, 0.08), transparent 40%), #08080a;
+        color: #f4f4f3;
+        font-family: 'Hanken Grotesk', sans-serif;
+      }
+      .marca {
+        position: absolute;
+        left: 92px;
+        top: 96px;
+        width: 164px;
+      }
+      h1 {
+        position: absolute;
+        left: 92px;
+        top: 218px;
+        margin: 0;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 84px;
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+      }
+      h1 span {
+        color: #34d399;
+      }
+      p {
+        position: absolute;
+        left: 92px;
+        top: 432px;
+        margin: 0;
+        font-size: 30px;
+        color: #a1a1a6;
+      }
+      .pie {
+        position: absolute;
+        left: 92px;
+        right: 92px;
+        bottom: 54px;
+        display: flex;
+        justify-content: space-between;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 500;
+        font-size: 22px;
+        letter-spacing: 0.06em;
+      }
+      .pie .sitio {
+        color: #34d399;
+      }
+      .pie .paso {
+        color: #8a8a90;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="marca" src="../../public/brand/wordmark.png" alt="" />
+    <h1>Te invitan a un hogar<br /><span>en Presu.</span></h1>
+    <p>Tú eliges qué compartes; por defecto, nada.</p>
+    <div class="pie">
+      <span class="sitio">presu.io</span>
+      <span class="paso">Ábrelo en tu celular</span>
+    </div>
+  </body>
+</html>
