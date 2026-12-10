@@ -4,7 +4,8 @@
 // Una sola idea, contada con el scroll a la manera de Apple: la escena queda fija poco (unas 1,8
 // pantallas), todo responde desde el primer píxel, el movimiento sigue al dedo con suavidad y el
 // cuadro final se queda quieto un rato antes de que la página siga:
-//   A · el ruido: tu plata te habla todo el día (avisos por SMS, correos, líneas de extracto), regada;
+//   A · el ruido: los avisos del banco (mensajes, correos, líneas de extracto) regados detrás del dolor,
+//       con la promesa ya dicha en reposo («Presu los lee por ti»);
 //   B · el marcador de Presu cruza la pantalla y cada aviso que toca pierde el ruido y se vuelve
 //       un movimiento limpio, con su categoría;
 //   C · la lista se recoge en UNA frase: el veredicto del mes, con el marcador bajo la cifra;
@@ -42,7 +43,34 @@ type Forma = 'sms' | 'correo' | 'extracto';
 const formaDe = (cuenta: string): Forma =>
   cuenta.startsWith('Ahorros') ? 'sms' : cuenta.includes('Ceiba') ? 'extracto' : 'correo';
 
-const filas = momentos.delMes.map((m, i) => ({ ...m, i, forma: formaDe(m.cuenta) }));
+const todas = momentos.delMes.map((m) => ({ ...m, forma: formaDe(m.cuenta) }));
+
+// El ruido muestra 12 avisos con una mezcla pareja, no los 24 del mes: en la base de demostración
+// casi todo sale de la cuenta de ahorros, y 17 mensajes iguales de un mismo banco se leían como
+// copias. Entran todos los correos y extractos; de los mensajes, uno por comercio. Se intercalan
+// (mensaje, correo, extracto…) para que el celular, que muestra los 8 primeros, también vea la mezcla.
+const AVISOS = 12;
+const elegirAvisos = () => {
+  const porForma: Record<Forma, typeof todas> = { sms: [], correo: [], extracto: [] };
+  const vistos = new Set<string>();
+  const sobran: typeof todas = [];
+  for (const f of todas) if (f.forma !== 'sms') porForma[f.forma].push(f), vistos.add(f.comercio);
+  for (const f of todas) {
+    if (f.forma !== 'sms') continue;
+    if (vistos.has(f.comercio)) sobran.push(f);
+    else porForma.sms.push(f), vistos.add(f.comercio);
+  }
+  const ciclo: Forma[] = ['sms', 'correo', 'extracto'];
+  const salida: typeof todas = [];
+  for (let k = 0; salida.length < AVISOS && ciclo.some((c) => porForma[c].length); k++) {
+    const f = porForma[ciclo[k % 3]].shift();
+    if (f) salida.push(f);
+  }
+  for (const f of sobran) if (salida.length < AVISOS) salida.push(f);
+  return salida;
+};
+let mensajes = 0;
+const filas = elegirAvisos().map((m, i) => ({ ...m, i, variante: m.forma === 'sms' ? mensajes++ % 3 : 0 }));
 
 const veredicto = momentos.ritmo.veredicto;
 const cifra = veredicto.segmentos.find((s) => 'accent' in s && s.accent)!;
@@ -64,7 +92,15 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
                 {f.forma === 'sms' && (
                   <>
                     <p class="nota__de"><span class="nota__ic">✉︎</span> Mensajes · {mesCorto(f.fecha)}</p>
-                    <p>{f.banco}: compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} desde tu cuenta de ahorros. Si no la reconoces, comunícate con nosotros.</p>
+                    {f.variante === 0 && (
+                      <p>{f.banco}: compra por <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} desde tu cuenta de ahorros. Si no la reconoces, comunícate con nosotros.</p>
+                    )}
+                    {f.variante === 1 && (
+                      <p>{f.banco} informa: pagaste <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()} con tu tarjeta débito el {mesCorto(f.fecha)}.</p>
+                    )}
+                    {f.variante === 2 && (
+                      <p>Aprobamos tu compra de <b class="nota__monto">{cop(f.monto)}</b> en {f.comercio.toUpperCase()}. {f.banco}, cuenta de ahorros.</p>
+                    )}
                   </>
                 )}
                 {f.forma === 'correo' && (
@@ -105,15 +141,18 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
 
     <!-- A · el dolor -->
     <div class="titular titular--a" data-titular="a">
-      <p class="titular__antes">Tu plata te habla todo el día.</p>
-      <h1>Por mensaje, por correo, en PDF.<br /><span class="titular__duro">Y a fin de mes no sabes cómo vas.</span></h1>
+      <p class="titular__antes">Tu banco te avisa de cada compra: por mensaje, por correo, en el extracto.</p>
+      <h1><span class="titular__duro">Y a fin de mes,</span> igual no sabes cómo vas.</h1>
+      <p class="titular__promesa">
+        <b>Presu los lee <span class="subraya">por ti.</span></b>
+        <span data-afirma="promesa">{t('promesa')}</span>
+      </p>
       <p class="pista" data-pista aria-hidden="true"><span class="pista__raya"></span>Baja para ver cómo</p>
     </div>
 
-    <!-- B · Presu lo lee -->
+    <!-- B · Presu los ordena -->
     <div class="titular titular--b" data-titular="b">
-      <h2>Presu lo lee <span class="subraya">por ti.</span></h2>
-      <p data-afirma="promesa">{t('promesa')}</p>
+      <h2>Cada aviso, <span class="subraya">en su lugar.</span></h2>
     </div>
 
     <!-- C + D · una frase y la acción -->
@@ -362,9 +401,22 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     background: radial-gradient(closest-side, rgba(8, 8, 10, 0.92), rgba(8, 8, 10, 0.6) 60%, transparent);
   }
   .titular__antes {
-    font: 500 clamp(1rem, 2.2vw, 1.35rem) 'Hanken Grotesk', system-ui, sans-serif;
+    font: 500 clamp(1rem, 2vw, 1.3rem) / 1.4 'Hanken Grotesk', system-ui, sans-serif;
     color: #a1a1aa;
-    margin: 0 0 14px;
+    margin: 0 auto 16px;
+    max-width: 62ch;
+    text-wrap: balance;
+  }
+  .titular__promesa {
+    font: 400 clamp(1rem, 1.7vw, 1.25rem) / 1.5 'Hanken Grotesk', system-ui, sans-serif;
+    color: #a1a1aa;
+    margin: 22px auto 0;
+    max-width: 60ch;
+    text-wrap: balance;
+  }
+  .titular__promesa b {
+    color: #f4f4f5;
+    font-weight: 600;
   }
   .titular h1,
   .titular h2 {
@@ -381,12 +433,6 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
   }
   .titular--b h2 {
     font-size: clamp(2rem, 5vw, 3.8rem);
-  }
-  .titular--b p {
-    color: #a1a1aa;
-    font-size: clamp(1rem, 1.7vw, 1.2rem);
-    margin: 14px auto 0;
-    max-width: 44ch;
   }
   .subraya {
     position: relative;
@@ -553,7 +599,7 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
     .nota {
       width: 230px;
     }
-    .nota:nth-child(n + 15) {
+    .nota:nth-child(n + 9) {
       display: none;
     }
     .golpe.anima {
@@ -630,13 +676,24 @@ const estado = veredicto.estado.charAt(0) + veredicto.estado.slice(1).toLowerCas
       const anchoFila = Math.min(angosto ? W - 40 : 460, W - 40);
       const arribaLista = H * (angosto ? 0.4 : 0.33);
       medirTrazo();
+      // En reposo el texto se lee limpio: en pantallas anchas, un aviso que cae sobre el titular se
+      // corre al costado (puede salirse del borde). En el celular no hay costados: lo cubre el velo.
+      const e = escena.getBoundingClientRect();
+      const c = tA.getBoundingClientRect();
+      const caja = { l: c.left - e.left - 24, r: c.right - e.left + 24, t: c.top - e.top - 24, b: c.bottom - e.top + 24 };
       pos = notas.map((n, i) => {
         const b = base[i];
         const alto = n.offsetHeight;
         const s0 = [0.82, 0.92, 1][b.z];
+        let x0 = b.x * (W - ancho * 0.6) - ancho * 0.2;
+        const y0 = b.y * (H - alto * 0.5) - alto * 0.25;
+        if (!angosto && y0 + alto > caja.t && y0 < caja.b && x0 + ancho > caja.l && x0 < caja.r) {
+          const izquierda = x0 + ancho / 2 < (caja.l + caja.r) / 2;
+          x0 = izquierda ? caja.l - ancho - b.y * 50 : caja.r + b.y * 50;
+        }
         return {
-          x0: b.x * (W - ancho * 0.6) - ancho * 0.2,
-          y0: b.y * (H - alto * 0.5) - alto * 0.25,
+          x0,
+          y0,
           r0: b.r,
           s0,
           x1: (W - anchoFila) / 2,
