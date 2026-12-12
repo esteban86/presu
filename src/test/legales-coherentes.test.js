@@ -200,7 +200,7 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
    * la parte incómoda del párrafo, la primera que se cae al «resumir», y sin ella la página
    * vuelve a prometer de más. El otro lado prohíbe la promesa lisa —«sin cédula, números de
    * cuenta ni nombres»— porque el enmascarado no la cumple: una cuenta de 10 dígitos pasa, y
-   * el nombre del titular solo se tapa si Presu ya lo aprendió de un extracto.
+   * el nombre del titular solo se tapa si Presu lo conoce (encabezado, buzón, lo aprendido o «Tu cuenta»).
    */
   it('privacidad dice los dos límites del enmascarado, sin prometer de más', () => {
     const t = plano(privacidad);
@@ -209,8 +209,8 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
       'desapareció el límite de que una cuenta de 10 dígitos puede pasar sin taparse',
     ).toBe(true);
     expect(
-      /nombre del titular solo se tapa si Presu\s*ya lo aprendió/i.test(t),
-      'desapareció el límite de que el nombre del titular solo se tapa si Presu ya lo aprendió',
+      /nombre del titular solo se\s*tapa si Presu\s*lo conoce.*Si no lo encuentra, puede ir sin tapar/is.test(t),
+      'desapareció el límite de que el nombre del titular solo se tapa si Presu lo conoce, y si no, puede ir sin tapar',
     ).toBe(true);
     expect(
       /sin cédula, números de cuenta ni nombres/i.test(t),
@@ -244,7 +244,7 @@ describe('las páginas legales no contradicen a la tabla de precios', () => {
    */
   const FECHAS_DECLARADAS = {
     // Al cambiar el fondo de una de estas páginas, subí SU fecha —en la página y acá—.
-    privacidad: '29 de noviembre de 2026',
+    privacidad: '11 de diciembre de 2026',
     terminos: '11 de agosto de 2026',
   };
 
