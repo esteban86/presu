@@ -1,6 +1,6 @@
 # Política de privacidad — Presu
 
-_Última actualización: 11 de diciembre de 2026._
+_Última actualización: 21 de diciembre de 2026._
 
 Presu es una aplicación de escritorio de finanzas personales que funciona **principalmente
 en tu equipo**. Tus **datos financieros** —cuentas, transacciones, extractos, presupuestos,
@@ -90,6 +90,9 @@ celular), tus datos viajan entre tus dispositivos a través de un servidor inter
   vino). Nunca el cuerpo del correo.
   Si escribes tu nombre en **«Tu cuenta»** del celular, también viaja ese nombre: así tus otros aparatos lo
   muestran. «Quitar mi nombre» lo quita en todos.
+  Si eliges una foto en **«Tu cuenta»** del celular, también viaja esa foto, como una miniatura de hasta
+  24 KB: así tus otros aparatos la tienen. Viaja cifrada como lo demás; nuestro servidor no la puede ver.
+  «Quitar foto» la quita en todos. Ver «Tu foto en «Tu cuenta»», en «Presu IA».
   También viajan las cuentas que marcaste «No es mía». De cada una viajan el banco, el tipo, los
   últimos cuatro dígitos, el nombre que tenía, si salió de un correo o de un extracto, y la fecha.
   Si la olvidas, viaja también la fecha en que la olvidaste: olvidarla no la borra, la deja sin efecto.
@@ -110,7 +113,16 @@ celular), tus datos viajan entre tus dispositivos a través de un servidor inter
   - **Qué dispositivos tienes:** para mostrarte «Tus aparatos», el servidor guarda de cada
     dispositivo su sistema y su modelo de fábrica (por ejemplo, «iOS» e «iPhone 15»; nunca el
     nombre que le pusiste) y la fecha de su última sincronización, con una precisión de una
-    hora. Cuando desvinculas un dispositivo, sale de esa lista.
+    hora. También guarda qué funciones de la sincronización entiende la versión de Presu de ese
+    dispositivo (por ejemplo, «estado_compacto»), para no usar una que una versión vieja no sabe
+    leer. Cuando desvinculas un dispositivo, sale de esa lista.
+  - **Cuándo se compactó tu historial:** si un dispositivo tuyo compacta el historial de la
+    sincronización (ver «El historial cifrado de la sincronización», más abajo), el servidor ve
+    cuándo pasó, en cuántas partes cifradas quedó, cuánto ocupa en total y un número que cuenta las
+    compactaciones. No ve qué tiene adentro.
+- **Dónde se guarda lo cifrado:** lo que sube cada dispositivo, cifrado, se guarda en el servidor en un
+  almacén solo para tu cuenta, aparte de las cuentas de otras personas. Ese almacén guarda lo mismo de
+  arriba: los bloques cifrados, su marca de tiempo y su tamaño. Si borras tu cuenta, se vacía.
 - **Aviso de cambios nuevos (mientras Presu está abierto):** con la app abierta (en el celular,
   cuando está en pantalla), cada dispositivo mantiene una conexión con el servidor para enterarse
   enseguida de que otro dispositivo tuyo subió algo. Por esa conexión **solo viaja un número de
@@ -118,8 +130,25 @@ celular), tus datos viajan entre tus dispositivos a través de un servidor inter
   dispositivos están conectados en ese momento (lo olvida al desconectarse). Para abrir la conexión
   se usa una credencial que vence en un minuto y sirve una sola vez. Si borras tu cuenta, estas
   conexiones se cierran.
+- **Novedades de Presu (avisos al celular):** si enciendes «Novedades» en el celular, el servidor
+  guarda, por celular, el identificador que Apple o Google le dan para recibir avisos, el sistema
+  (iOS o Android), el identificador del celular, tu cuenta si el celular está vinculado (si no lo
+  está, queda sin cuenta), una huella de una clave que el celular crea para poder borrar o cambiar
+  solo su propio registro (la huella es un resumen; la clave misma no se guarda), y las fechas de
+  registro y de la última vez que el celular lo renovó. Sirve para una sola cosa: enviarte los
+  avisos de producto de Presu que tú encendiste. No lleva montos, movimientos ni nada de tus
+  finanzas. Se borra cuando apagas «Novedades», cuando desvinculas el celular o sales de «Tus
+  aparatos», cuando cierras sesión, cuando borras tu cuenta, cuando Apple o Google dicen que el
+  identificador ya no sirve, y cuando el celular lleva 60 días sin renovarlo (lo renueva cada
+  7 días mientras abras Presu).
+  Por cada aviso que el equipo manda, el servidor anota a quién le tocó (tu cuenta o, si el celular
+  no está vinculado, el identificador del celular), cuándo y qué pasó (llegó, se saltó porque ya
+  recibiste uno esa semana, no había celular o falló). Sirve para no mandarte el mismo aviso dos
+  veces ni más de uno por semana. Se borra a los 90 días y cuando borras tu cuenta. Si el equipo
+  te manda un aviso solo a ti, ese envío guarda tu correo para saber a quién va; se borra con tu
+  cuenta.
 - **Desactivarla:** en el escritorio, Ajustes » Sincronización » Apagar la sincronización; en el
-  celular, Más » Sincronización » Desvincular este celular. Tus datos locales quedan intactos en
+  celular, Tu cuenta » Respaldo » Desvincular este celular. Tus datos locales quedan intactos en
   cada dispositivo.
 
 ## Familia: espacios compartidos (opcional)
@@ -196,6 +225,13 @@ plan que lo traiga; entrar a uno con una invitación, no.
   dispositivos de los miembros. Si dejas de compartir algo o sales del espacio, sus dispositivos
   lo borran al enterarse. **No podemos prometer** que nadie lo haya visto antes, ni que no le haya
   tomado una captura de pantalla.
+- **Un gasto que otra persona marca «De los dos» o «De ti».** Tu parte entra a tu mes desde que
+  la marca, como «Tu parte»: suma a tu total del mes y, si le pones una categoría, a esa categoría
+  y a su tope. Pasa solo en un espacio donde aceptaste contar los gastos que marquen «De los dos»,
+  y no tienes que aceptar cada gasto. Si no es así, tocas «No es así» en su detalle: deja
+  de sumar en tu mes y en lo que se deben, y la otra persona ve tu respuesta. «Deshacer» la vuelve
+  a contar. La categoría que le pones es tuya: viaja entre tus dispositivos por la sincronización y
+  nunca al espacio, así que la otra persona no la ve.
 - **Salir es inmediato** y funciona siempre, también con el espacio en pausa: el servidor borra
   todo lo que publicaste en ese espacio, y tus dispositivos olvidan lo que bajaron de él. Hay un
   botón para salir de todos los espacios a la vez. Si el dueño te saca, pasa lo mismo, y la llave
@@ -203,9 +239,11 @@ plan que lo traiga; entrar a uno con una invitación, no.
 - **Avisos en el celular.** Los arma tu propio dispositivo con lo que ya bajó; el servidor no
   manda avisos de Familia. **En la pantalla bloqueada dicen solo «Hay novedades en Familia.»**: ni
   montos, ni nombres, ni comercios. El aviso de cada gasto de otra persona sale solo si esa persona
-  lo permitió y tú lo encendiste, y cada uno lo puede retirar.
-- **Nadie te controla con esto.** Lo que se publica no es en tiempo real, nada se comparte ni se
-  amplía sin que lo elijas, y el aviso de cada gasto exige el sí de quien gasta.
+  lo permitió y tú lo encendiste, y cada uno lo puede retirar. Cuando llega una «Tu parte» nueva,
+  tu dispositivo te avisa, si tienes encendidos los avisos de ese espacio; tocarlo te muestra lo que llegó.
+- **Nadie te controla con esto.** Lo que se publica no es en tiempo real, nada de lo tuyo se
+  comparte ni se amplía sin que lo elijas, y el aviso de cada gasto exige el sí de quien gasta. Lo
+  que otra persona marca puede sumar a tu mes sin que lo aceptes, y tú lo quitas con «No es así».
 - **Tus decisiones de Familia** (qué compartes, con quién, tus comentarios) viajan entre tus
   dispositivos por la sincronización, cifradas como el resto (ver «Sincronización entre tus
   dispositivos»).
@@ -248,6 +286,10 @@ equivocas. Mientras la tengas ahí, Presu **conserva** y, si tienes la sincroniz
   cambio que vacía la cuenta; no reescribe ese historial. Entre otras cosas, el nombre con que Wallet
   conocía la tarjeta puede quedar en el historial local de sincronización de tu dispositivo: Presu lo
   lee de ahí para seguir ignorando, en tu otro celular, los mensajes de Apple Pay de esa tarjeta.
+  Cuando un dispositivo tuyo compacta ese historial, en el servidor los cambios anteriores se
+  reemplazan por el estado vigente de tus datos, cifrado igual. Lo reemplazado se guarda 30 días en
+  una papelera, por si hay que deshacer la compactación, y después se borra. En tus dispositivos el
+  historial sigue completo, también lo borrado, hasta que una versión futura lo compacte allí.
 - **Los respaldos que ya hiciste.** Una copia de la base de datos hecha antes sigue teniendo la cuenta.
 - **Un original de extracto en el escritorio.** Si importaste un PDF de esa cuenta, su copia cifrada
   en la carpeta privada de Presu sigue ahí, sin la cuenta ni los movimientos, hasta que venza su plazo
@@ -297,13 +339,16 @@ dispositivo (ver «Tus controles») y no restaurar respaldos anteriores.
   copias de seguridad. Con **Outlook o Hotmail** no se usa contraseña de aplicación: entras con tu cuenta de
   Microsoft, y Microsoft le da a este celular el permiso para leer tu correo por IMAP. Ese permiso se guarda en el
   llavero seguro de **este** aparato, no se envía a Presu y Presu abre el buzón en solo lectura. Puedes retirarlo
-  desde tu cuenta de Microsoft cuando quieras. El celular abre el buzón en **solo lectura** (no marca nada como leído), busca únicamente los
+  desde tu cuenta de Microsoft cuando quieras. El celular abre el buzón en **solo lectura** (no marca nada como leído), busca los
   remitentes de **mensajes y de extractos** de tu banco y los correos de **pagos aprobados de Wompi** (la pasarela de
-  pagos: dicen el comercio, el monto y los últimos cuatro de la tarjeta). Mientras creas tu cuenta de Presu con ese
+  pagos: dicen el comercio, el monto y los últimos cuatro de la tarjeta). Para encontrar un banco que todavía no
+  conoce, busca también los correos con ciertas palabras en el asunto, igual que el escritorio (ver «Cómo encuentra
+  un banco que todavía no conoce», en «Datos de tu cuenta de Google (Gmail)»). Mientras creas tu cuenta de Presu con ese
   mismo correo, busca también el **correo de Presu con tu código** (de hola@presu.io), para usarlo sin pedirte que lo
   copies; no guarda ni ese correo ni el código. Los lee en el aparato: **el correo no pasa por ningún
   servidor de Presu**, salvo lo que se explica en «Presu IA» si enciendes **«Leer correos con Presu IA»**, que viene
-  apagado. **Un extracto adjunto se abre en este celular con la clave que guardaste en su llavero** (la misma de
+  apagado, y los asuntos y comienzos tapados que explica «Revisión de remitentes nuevos con IA (TypeSafe)», que
+  viene encendida. **Un extracto adjunto se abre en este celular con la clave que guardaste en su llavero** (la misma de
   «Leer un extracto PDF»); **el PDF no se envía a Presu ni se guarda: solo queda el resultado.**
   Para encontrarlo otra vez, el celular anota en el aparato la carpeta y el número del correo del que salió cada
   extracto; esa nota no viaja a tus otros aparatos ni a Presu. Si un extracto que este celular leyó quedó sin
@@ -383,16 +428,57 @@ conectas Gmail en el escritorio. El detalle de cada función está en las seccio
   enviar, borrar, mover ni marcar correos, y no pedimos acceso a tus contactos, tu calendario ni tu
   Drive.
 - **Qué correos lee.** Presu no recorre tu buzón: le pide a Gmail solo los correos que coinciden con
-  búsquedas por remitente. Son los mensajes y extractos de los bancos que Presu reconoce, los correos de
-  **pagos aprobados de Wompi** (la pasarela de pagos: dicen el comercio, el monto y los últimos cuatro de
-  la tarjeta), el extracto de tu crédito hipotecario, los correos a los que tú les pongas la etiqueta
-  **«Presu»** y el correo de Presu con tu código de acceso (de hola@presu.io). El resto de tu
-  correspondencia no se descarga.
+  búsquedas concretas, por remitente, por asunto o por etiqueta. Son los mensajes y extractos de los bancos
+  que Presu reconoce, los correos de **pagos aprobados de Wompi** (la pasarela de pagos: dicen el comercio,
+  el monto y los últimos cuatro de la tarjeta), el extracto de tu crédito hipotecario, los correos a los
+  que tú les pongas la etiqueta **«Presu»**, el correo de Presu con tu código de acceso (de hola@presu.io)
+  y, para encontrar un banco que todavía no conoce, los correos con ciertas palabras en el asunto (ver el
+  punto siguiente). El resto de tu correspondencia no se descarga.
+- **Cómo encuentra un banco que todavía no conoce.** Al conectar tu correo, y después una vez por semana,
+  Presu también busca en los últimos 90 días los correos cuyo asunto dice «extracto», «estado de cuenta»,
+  «compra» o «transacción», de cualquier remitente. De esos correos baja solo unas cabeceras: quién lo
+  manda, el asunto, la fecha, a quién va y la cabecera de autenticación que escribe tu proveedor de
+  correo (`Authentication-Results`, que dice si el correo trae la firma del dominio que lo manda).
+  - Si el remitente es de un dominio de banco que Presu ya verificó y el correo trae la firma de ese
+    dominio, Presu lo lee como los de los bancos que reconoce, sin preguntarte.
+  - Si no, te pregunta en el Inicio, con el remitente y un asunto a la vista, si es de tu banco. Hasta
+    que digas «Sí, léelos», Presu no importa nada de esos correos. Si dices «No es un banco», no te
+    vuelve a preguntar por esa dirección.
+  - El asunto que te muestra se guarda solo en tu equipo y no viaja por la sincronización.
+  - Un remitente que Presu encontró solo por el asunto no pasa hoy por la revisión de remitentes nuevos
+    con IA antes de tu «Sí, léelos»: ni su dirección, ni sus asuntos, ni el comienzo de sus correos salen
+    de tu equipo para pedir un veredicto. Presu tampoco abre esos correos para verlo. Mientras sea así,
+    Presu solo te pregunta por los que vienen de un buzón de avisos (como «alertas@» o «notificaciones@»)
+    de un dominio que parece de una entidad financiera (con palabras como «banco», «financiera» o
+    «cooperativa»).
+  - Desde la próxima versión del escritorio y del celular, y cuando Presu active ese paso para todos (un
+    interruptor que Presu enciende sin publicar otra versión), esos remitentes también pasan por la
+    revisión con IA si la tienes encendida: de cada uno que venga de un buzón de avisos sale lo mismo que
+    de los demás remitentes nuevos, y la IA dice además si es un banco. Nunca salen los de una lista
+    cerrada de comercios y plataformas grandes: Amazon, Mercado Libre, Rappi, Falabella, Éxito, Alkosto,
+    Avianca, LATAM, Uber, DiDi, Netflix, Spotify, Apple, Google, Microsoft, Temu, Shein y AliExpress. Lo
+    explica «Revisión de remitentes nuevos con IA (TypeSafe)».
+  - Si tienes encendida la revisión de remitentes nuevos con IA (viene encendida), para cada remitente
+    que Presu encontró por su nombre o por su dominio, y que todavía no conoce, Presu baja también el
+    comienzo de hasta 2 de sus correos y manda hasta 5 asuntos y esos comienzos, con tus datos tapados,
+    para el veredicto. Lo explica «Revisión de remitentes nuevos con IA (TypeSafe)».
 - **Para qué.** Solo para convertir esos correos en tus movimientos y tus extractos dentro de Presu, y
   para leer tu código de acceso sin que lo copies. No los usamos para nada más.
-- **Dónde se procesan.** En tu equipo. Lo único que sale, y solo si tú lo activas, es:
-  - **Presu IA:** si enciendes «Usar IA en la nube», el **texto enmascarado** del cuerpo de un mensaje
-    del banco va a Presu IA para leer el movimiento, y se descarta al responder (ver «Presu IA»).
+- **Dónde se procesan.** En tu equipo. Lo único que sale es esto, cada cosa con su interruptor:
+  - **Presu IA:** solo si enciendes «Usar IA en la nube», que viene apagada. El **texto enmascarado** del
+    cuerpo de un mensaje del banco, o de las páginas de un extracto adjunto, que ningún lector de Presu
+    entiende, va a Presu IA para leerlo, y la descripción enmascarada de un movimiento, para sugerir su
+    categoría. Pasa por nuestro servidor, salvo con tu propia API key, y se descarta al responder (ver
+    «Presu IA»).
+  - **Revisión de remitentes nuevos con IA:** viene encendida y la apagas en **Ajustes » Correo y
+    extractos**. De cada remitente nuevo que Presu encontró por su dominio o por el nombre de un banco (y,
+    cuando Presu active ese paso, por el asunto; ver «Qué correos lee»), y que todavía no conoce, salen hasta 5 asuntos y el comienzo de hasta 2 de sus correos, con tus datos
+    tapados, para que TypeSafe diga si te manda movimientos. Pasan por nuestro servidor, y Presu no los
+    guarda (ver «Revisión de remitentes nuevos con IA (TypeSafe)»).
+  - **Señales para mejorar la lectura:** vienen encendidas y las apagas en **Ajustes » Privacidad**. De un
+    aviso del banco que Presu no logra leer sale su forma, sin el texto, las cifras ni los nombres; de un
+    remitente nuevo de un banco, su dirección y lo que contestaste (ver «Diagnóstico y reporte de
+    errores»).
   - **Sincronización:** si la activas, el movimiento viaja a tus otros aparatos **cifrado de extremo
     a extremo**, con el asunto y el remitente del correo, nunca el cuerpo (ver «Sincronización
     entre tus dispositivos»).
@@ -408,9 +494,16 @@ conectas Gmail en el escritorio. El detalle de cada función está en las seccio
   - **No se venden.**
   - **No se usan para publicidad** ni para mostrarte anuncios.
   - **No se usan para decidir créditos o préstamos**, ni para evaluar tu capacidad de pago.
-  - **No se usan para entrenar modelos de inteligencia artificial**, ni propios ni generales.
-  - Solo se transfieren a los proveedores de Presu IA cuando tú la enciendes, enmascarados y para
-    leer el movimiento (ver «Presu IA»), o cuando la ley lo exija.
+  - **No se usan para entrenar modelos de inteligencia artificial**, ni propios ni generales. Lo que
+    Presu sí guarda de un aviso de tu banco que leyó Presu IA es una regla para leer sin IA los avisos
+    siguientes con la misma forma: la palabra que dice la operación (como «compraste»), de qué lado de
+    ella va el monto, si es un cargo o un abono, si es de una tarjeta o de una cuenta y si el aviso trae
+    los últimos cuatro dígitos, nunca cuáles. Esa regla no es un modelo de IA, no lleva cifras, fechas,
+    comercios ni nombres, y se guarda solo en tu equipo: no viaja por la sincronización.
+  - Se transfieren solo a los proveedores de Presu IA cuando tú la enciendes, enmascarados y para
+    leer el movimiento (ver «Presu IA»); a TypeSafe, tapados, los asuntos y comienzos de la revisión de
+    remitentes nuevos mientras esté encendida (ver «Revisión de remitentes nuevos con IA (TypeSafe)»); o
+    cuando la ley lo exija.
 - **Quién los ve.** Nadie del equipo de Presu lee tus correos. Lo que llega por Gmail tampoco se
   vuelve una muestra para arreglar lectores: esas salen solo de un PDF que elegiste en tu computador
   (ver «Diagnóstico y reporte de errores»). Las únicas excepciones son las que permite la política
@@ -439,8 +532,9 @@ pago con uno mayor. **En el escritorio viene apagada**: no sale nada a la nube h
 enciendas **«Usar IA en la nube»** (en **Ajustes » Privacidad** o en **Ajustes » Presu IA**);
 mientras tanto, categoriza el **modelo local** que corre en tu equipo. En **Ajustes » Presu IA**
 eliges también quién hace el trabajo: Presu IA, **tu propia clave** de OpenAI/OpenRouter, o
-solo el modelo local. **En el celular** hay tres interruptores, en **Más » Qué sale de este
-celular**: **«Leer fotos con Presu IA»** lee la foto de un recibo cuando tú la tomas (ver abajo) y
+solo el modelo local. **En el celular** hay tres interruptores, en **Tu cuenta » Qué sale de este
+celular**; cuando esta versión llegue a tu celular, pasan a **Tu cuenta » Presu IA**, junto a **«Toda la IA»**, que con un
+toque enciende estos tres y «Revisar remitentes nuevos con IA», o apaga toda la IA de ese celular: **«Leer fotos con Presu IA»** lee la foto de un recibo cuando tú la tomas (ver abajo) y
 viene encendido; **«Leer correos con Presu IA»** lee los correos de tu banco que el celular no
 entiende por sí solo (ver abajo) y **viene apagado**; **«Leer mensajes del banco con Presu IA»** lee los SMS y
 las notificaciones de tu banco que el celular no entiende por sí solo (ver abajo) y **viene apagado**. Cuando está encendida en el escritorio:
@@ -498,6 +592,17 @@ las notificaciones de tu banco que el celular no entiende por sí solo (ver abaj
   taparse, porque así no se distingue de un monto escrito sin puntos. Lo mismo puede pasar con
   algunas formas poco comunes de escribirla con rótulo que se confunden con un monto, como
   «CC - 52.345.678».
+- **Nuestro servidor, en el medio.** Lo que tu aparato manda a Presu IA llega primero a un servidor de
+  Presu (en Cloudflare) tal como salió de tu aparato: con lo que tu aparato tapó y sin la segunda revisión
+  que sigue. Cuando es un extracto, un correo o un mensaje del banco que ningún lector de Presu entendió,
+  ese servidor lo revisa otra vez antes de mandarlo al proveedor: vuelve a tapar los correos
+  electrónicos, los números de celular, un nombre que va solo en su renglón y un número de 8 a 10
+  dígitos que no puede ser un monto. El servicio alojado hace la misma revisión con el texto de un
+  extracto que no entiende. Esa segunda revisión no lo tapa todo: un correo o un mensaje del banco llega
+  en un solo renglón, con su monto, y ahí solo tapa los correos electrónicos y los celulares; los tres
+  límites de arriba siguen valiendo. Un correo que manda una versión de la app anterior a esta revisión
+  llega al proveedor sin ella. Si usas **tu propia API key**, el texto va directo a ese proveedor,
+  sin pasar por nuestro servidor ni por esta revisión.
 - En todos los casos: **no guardamos ese texto**; se usa para responder y se descarta.
 - **El nombre del titular** impreso en el extracto no sigue un patrón que se pueda detectar,
   así que no hay forma de ocultarlo a ciegas. Presu lo **busca en el encabezado del mismo
@@ -520,6 +625,11 @@ las notificaciones de tu banco que el celular no entiende por sí solo (ver abaj
   Presu IA nada que antes no enviaba: un aviso que esperaba a que el celular aprendiera el nombre del
   titular de un extracto tuyo sigue esperando. El servicio alojado lee en nuestro servidor, que no
   conoce este nombre: ahí tu nombre puede ir sin tapar, como hoy.
+- **Tu foto en «Tu cuenta»** la eliges tú, en el celular, de tu galería. El celular hace una miniatura y
+  guarda solo esa; la foto original no se guarda, y las copias que el selector del sistema deja al
+  recortarla se borran al terminar. Si sincronizas, la miniatura llega cifrada a tus otros aparatos (ver
+  «Sincronización entre tus dispositivos»); nuestro servidor no la puede ver. No va a Presu IA, no sale en
+  el registro para soporte ni va a Familia: las personas de tu hogar no ven tu foto.
 - **Imágenes que tú eliges** —foto de recibo y pantallazos elegidos o compartidos desde otra app en el celular,
   capturas de pantalla en el escritorio—: esa imagen se envía **sin enmascarar** a Presu IA con el único fin de leer el
   monto, el comercio, la fecha, el sentido del movimiento y la cuenta visible. Una imagen no se puede enmascarar a ciegas, así que se envía
@@ -534,7 +644,7 @@ las notificaciones de tu banco que el celular no entiende por sí solo (ver abaj
   que ya tienen texto permanecen en tu equipo. Apagar ese permiso impide nuevos envíos de
   imágenes aunque siga activa la lectura de texto con IA.
 - **Extractos que el servicio alojado no entiende (apagado por defecto):** si enciendes «Presu IA
-  para los extractos que no entiendo» en Correo y extractos, y un extracto que llegó por tu correo
+  para los extractos que no entiendo» en Correo y extractos (o en Presu IA, cuando esta versión llegue a tu celular), y un extracto que llegó por tu correo
   o que subiste no coincide con ningún lector, el servicio alojado envía su texto a Presu IA para
   leerlo. Antes tapa las cédulas, los números de cuenta y las direcciones de correo, y el nombre
   del titular que encuentra en el encabezado del mismo extracto; si no lo encuentra ahí, puede ir
@@ -543,8 +653,9 @@ las notificaciones de tu banco que el celular no entiende por sí solo (ver abaj
   igual que cualquier otro extracto. No cuenta como un extracto más del mes. Puedes apagarlo cuando
   quieras.
   **Tu «no» se anota.** Cada vez que apagas Presu IA en el escritorio, o «Leer correos con Presu IA»,
-  «Leer avisos con Presu IA» o esta opción en el celular, tu dispositivo anota un «no» al permiso
-  «Leer lo que Presu no conoce» y se lo avisa al servicio alojado. Para eso el servicio guarda tu
+  «Leer mensajes del banco con Presu IA», esta opción o «Toda la IA» en el celular, tu dispositivo anota un «no» al
+  permiso «Leer lo que Presu no conoce» y se lo avisa al servicio alojado. Apagar «Toda la IA» anota un solo «no»,
+  aunque apague varias funciones a la vez. Para eso el servicio guarda tu
   decisión (sí, no o «ahora no»), la versión de la política, el id aleatorio del dispositivo que la
   tomó, la fecha, y los identificadores al azar de las otras decisiones tuyas que esa reemplaza
   (para saber cuál es la vigente sin mirar relojes). Nunca guarda contenido de un extracto, y todo se
@@ -590,13 +701,25 @@ Cuando Presu encuentra en tu correo un **remitente nuevo** que parece de tu banc
 te manda movimientos (avisos o extractos) o solo publicidad y trámites. Para eso, **por cada remitente
 nuevo**, el celular y el escritorio le piden un veredicto a un servicio de IA. Esta revisión **viene
 encendida** y la apagas en el escritorio en **Ajustes » Correo y extractos » «Revisar remitentes nuevos con IA»**
-y en el celular en **Más » Correo y extractos » «Revisar remitentes nuevos con IA»**; no depende de que Presu IA
-esté activa.
+y en el celular en **Tu cuenta » Correo y extractos » «Revisar remitentes nuevos con IA»** (cuando esta versión llegue a tu celular, en
+**Tu cuenta » Presu IA**, donde también la enciende y la apaga «Toda la IA»). Aunque viva junto a Presu IA, no es
+Presu IA: el veredicto lo da TypeSafe, y no depende de que Presu IA esté activa.
+
+Un remitente que Presu encontró **solo por el asunto** de sus correos (ver «Qué correos lee») no pasa hoy por esta
+revisión: Presu te pregunta a ti en el Inicio, y nada de ese remitente sale para pedir un veredicto.
+
+**Desde la próxima versión, y cuando Presu active ese paso para todos** (un interruptor que Presu enciende sin
+publicar otra versión), también pasa: si la revisión está encendida y el remitente viene de un buzón de avisos, sale
+lo mismo que de cualquier remitente nuevo, con el banco como «desconocido» y la marca de que se encontró por el asunto.
+A TypeSafe se le pregunta además si es un banco, una billetera u otra entidad financiera. Si contesta que no, Presu no
+te pregunta por él, y no le cuenta a Presu esa dirección (no sale el aviso de remitente oculto de «Diagnóstico y reporte de errores»).
+Si contesta que sí, la tarjeta del Inicio dice que Jev la revisó y cuánto cree que es de un banco. Nunca salen los de
+la lista cerrada de comercios y plataformas grandes de «Qué correos lee».
 
 - **Qué sale** (a un Worker de Presu): la dirección del remitente, el banco, el nombre con el que se
   muestra el remitente, hasta **5 asuntos** y hasta **2 comienzos** de sus correos recientes (cada texto de 300
-  caracteres como máximo) y, si la dirección se encontró por el nombre del banco y no por un dominio conocido, esa
-  marca. Si la dirección parece de una persona y no de un sistema, se manda como «[persona]@dominio» y el nombre
+  caracteres como máximo) y, si la dirección se encontró por el nombre del banco o solo por el asunto, y no por un
+  dominio conocido, esa marca. Si la dirección parece de una persona y no de un sistema, se manda como «[persona]@dominio» y el nombre
   como «[nombre de una persona]»; en la práctica esas direcciones nunca llegan a ser candidatas.
 - **Qué se tapa antes de salir, en tu equipo**: tu nombre (el del destinatario del correo, el del titular que Presu
   ya aprendió, en cualquier orden, el que sigue a saludos como «Hola,» y, en el celular, el que escribiste en
@@ -606,8 +729,8 @@ esté activa.
   una oferta. Como todo enmascarado, no es perfecto: un dato escrito de una forma poco común puede pasar sin
   taparse.
 - **Quién lo procesa**: el Worker de Presu reenvía ese texto a **TypeSafe** (su modelo Jev,
-  `jev-1.14.0`), que lo clasifica en avisos, extractos, publicidad o trámites y devuelve solo el
-  veredicto. Lo que dicen sus páginas oficiales (leídas el 2026-11-29):
+  `jev-1.14.0`), que lo clasifica en avisos, extractos, publicidad o trámites (y, para uno encontrado
+  solo por el asunto, también «no es un banco») y devuelve solo el veredicto. Lo que dicen sus páginas oficiales (leídas el 2026-11-29):
   - **Dónde**: TypeSafe opera en **Estados Unidos**. Entre sus subencargados están AWS (guarda los datos de
     las solicitudes en curso), Modal, Nebius y CoreWeave (procesan el texto sin guardarlo), Cloudflare,
     Microsoft Azure y Google Cloud. No dicen nada específico sobre Colombia; tienen un acuerdo de
@@ -756,8 +879,8 @@ tus equipos**— desde la app (ver "Borrar tu cuenta") o escribiéndonos (ver Co
 
 ## Borrar tu cuenta
 
-Puedes borrar tu cuenta **desde la app**, sin escribirnos: en el celular, Más » Privacidad
-y cuenta » Borrar mi cuenta de Presu; en el escritorio, Ajustes » Cuenta y plan » Borrar
+Puedes borrar tu cuenta **desde la app**, sin escribirnos: en el celular, Tu cuenta » Borrar datos
+o cuenta » Borrar mi cuenta de Presu; en el escritorio, Ajustes » Cuenta y plan » Borrar
 mi cuenta de Presu. Es distinto de "Borrar los datos de este celular" y de "Dejar Presu como
 nuevo" (en el escritorio), que solo vacían ese aparato.
 
@@ -809,10 +932,11 @@ app salen solos con «Contarnos en qué paso vas» encendido (ver «Fallos de la
 **Señales para mejorar la lectura de formatos.** En el escritorio, los interruptores están en
 **Ajustes » Privacidad**, y puedes revocar cada permiso por separado. El celular manda la salud de
 parseo de tus extractos y las direcciones nuevas de un banco (ver «Remitentes nuevos de un banco»), solo con
-**«Contarnos en qué paso vas»** encendido, y no manda muestras de formatos. Sus interruptores están en **Más » Qué sale de este
-celular** (**«Contarnos en qué paso vas»** y **«Leer correos con Presu IA»**) y en **Más » Correo
+**«Contarnos en qué paso vas»** encendido, y no manda muestras de formatos. Sus interruptores están en **Tu cuenta » Qué sale de este
+celular** (**«Contarnos en qué paso vas»** y **«Leer correos con Presu IA»**) y en **Tu cuenta » Correo
 y extractos** (la importación automática de cada correo y **«Presu IA para los extractos que no
-entiendo»**).
+entiendo»**). Cuando esta versión llegue a tu celular, **«Leer correos con Presu IA»** y **«Presu IA para los extractos que
+no entiendo»** pasan a **Tu cuenta » Presu IA**; los otros se quedan donde están.
 No todos empiezan igual, y la diferencia es a propósito:
 
 - **Las señales anónimas vienen encendidas** y puedes apagarlas cuando quieras: la **salud
@@ -948,6 +1072,18 @@ El detalle de cada uno:
   movimiento en dólares que entra después, cuando llega su tasa de cambio. Nos dice si las personas vuelven con datos
   dos o tres meses después de empezar. Se guarda 13 meses, o menos si borras tu cuenta. Con los hitos apagados no se
   anota ni se manda: un mes de cuando estaban apagados no sale después.
+  Y, desde el celular, **una sola vez por tipo de aviso**: la primera vez que abres un aviso de ese tipo (por ejemplo,
+  el de un pago de tu tarjeta o el resumen de «Por revisar»). Viaja solo el tipo, la fecha, la versión de la app y si es
+  una versión de prueba. Sin el texto del aviso, sin la tarjeta, sin montos y sin cuántas veces lo abriste. Nos dice
+  qué avisos le sirven a la gente. Con los hitos apagados no se manda.
+  Y, desde el celular, **una vez por mes**, cómo quedaron tus avisos ese mes: si el celular tiene el permiso de avisos
+  (dado, negado o sin pedir), cuántos tipos de aviso tienes encendidos de cuántos hay, y de los cortes de tus tarjetas
+  con fecha límite de pago ese mes, en cuántos vimos el pago antes de esa fecha y en cuántos no. Solo esas cuentas y el
+  mes, con tu id de dispositivo, la hora del envío y si es una versión de prueba. Sin el nombre ni el número de la
+  tarjeta, sin el banco, sin montos, sin las fechas y sin la versión de la app. Sale cuando ya cerró también el mes
+  siguiente (el de noviembre, en enero). Nos dice si los avisos ayudan a pagar a tiempo y si la gente los apaga. Se
+  guarda 13 meses, o menos si borras tu cuenta. Con los hitos apagados no se anota ni se manda, y lo que ya estaba
+  anotado en tu celular se borra.
 - **Cobros que se repiten (conteos):** desde el escritorio, como mucho una vez por semana y
   solo si cambió algo, cuántas series de cobros que se repiten te mostramos y cuántas
   marcaste como «se repite», descartaste con «no es» o dejaste sin tocar, separadas por qué
@@ -978,7 +1114,7 @@ Android **y si es una versión de prueba (un simulador o una versión de desarro
 su licencia (ver «Señal de uso (mínima)»), y sirve para saber cuántas personas usan Presu en el
 celular y si vuelven. Ese aviso no lleva qué pantalla abriste (eso es el recorrido, que se
 explica más abajo) ni ningún dato financiero. En el celular
-todo esto se apaga en **Más » Qué sale de este celular » «Contarnos en qué paso vas»**; si lo
+todo esto se apaga en **Tu cuenta » Qué sale de este celular » «Contarnos en qué paso vas»**; si lo
 apagas, no sale ninguno.
 
 Estas señales viajan identificadas por el **id de dispositivo aleatorio** (no por tu nombre ni
@@ -1061,17 +1197,17 @@ tus pagos).
 
 **Señal de bancos (seudónima):** Desde el paso de los bancos de la configuración inicial, en el
 escritorio y en el celular, Presu envía, asociada al id de dispositivo aleatorio, los bancos que
-marcaste y la versión de la app, para priorizar qué extractos y correos soportar primero. En el
-escritorio incluye los que escribas en "Otro"; el celular no tiene dónde escribirlos, así que
-"Otro" no se envía. Es **solo el nombre del banco**: sin datos financieros, sin números de cuenta
+marcaste y la versión de la app, para priorizar qué extractos y correos soportar primero. Incluye
+los que escribas en "Otro", en el escritorio y en el celular. Es **solo el nombre del banco**: sin datos financieros, sin números de cuenta
 y sin tu correo. De lo que escribes en "Otro" guardamos solo el banco de nuestra lista que
 coincide; si no coincide con ninguno, guardamos que marcaste "Otro" y **no guardamos lo que
 escribiste**, ni en la fila ni en los contadores. Guardamos, con el id de dispositivo, una fila por
-banco con la fecha de la primera vez y si el aparato es un celular o un escritorio, para poder
+banco con la fecha de la primera vez, si el aparato es un celular o un escritorio y si, al elegir,
+ese aparato ya estaba vinculado a una cuenta con datos de otro aparato (solo sí o no), para poder
 cruzarla con lo que la app logró leer la primera vez. Esa fila se borra a los 13 meses, o antes si
 borras tu cuenta. La casilla que lo permite, en ese paso, **viene marcada**. Si la desmarcas, no se
 envía nada y tu «no» queda guardado en ese aparato, así que tampoco sale si vuelves a hacer el
-recorrido de bienvenida (en el escritorio, desde Ajustes » Ayuda; en el celular, desde Más › Volver
+recorrido de bienvenida (en el escritorio, desde Ajustes » Ayuda; en el celular, desde Tu cuenta › Volver
 a ver la guía), ni, en el celular, después de «Borrar los datos de este celular». Con la casilla
 marcada, en el escritorio sale cada vez que terminas la configuración; en el celular, al tocar
 «Seguir» en ese paso con algún banco de la lista marcado (saltar el paso no envía nada). Contamos
@@ -1112,7 +1248,8 @@ Cómo cuidamos tu privacidad:
 - Puedes cambiar o quitar tu clave de OpenAI u OpenRouter en cualquier momento (Ajustes » Presu
   IA » Claves guardadas en este equipo). Al quitarla se borra de este equipo.
 - En el celular, **«Leer fotos con Presu IA»**, **«Leer correos con Presu IA»** y **«Leer mensajes
-  del banco con Presu IA»** se apagan en Más » Qué sale de este celular.
+  del banco con Presu IA»** se apagan en Tu cuenta » Qué sale de este celular. Cuando esta versión llegue a tu celular, se
+  apagan en Tu cuenta » Presu IA, una por una o todas juntas con **«Toda la IA»**.
 - En Familia puedes cambiar lo que compartes en «Qué comparto», ver lo que compartes en «Qué ve
   el hogar de mí», y salir de un espacio o de todos.
 - Puedes borrar tus movimientos o dejar Presu como nuevo desde Ajustes » Tus datos » Borrar.
